@@ -1,0 +1,105 @@
+/* Motion: pages fade and rise in, cards and tiles follow one after another, the watch view and mini player slide in,
+   dialogs pop. All of it is switched off for people who ask their system for reduced motion. */
+
+@keyframes rise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop    { from { opacity: 0; transform: scale(.94) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes slide-l { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes dock   { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* Page changes (the page wrapper is re-keyed on every section change) */
+.page { animation: rise var(--motion) both; }
+.app__scroll.is-fixed > .page { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Staggered entrance: rows, rail cards, grid tiles */
+.home > *, .explore > *, .search > * { animation: rise var(--motion) both; }
+.home > :nth-child(2), .explore > :nth-child(2), .search > :nth-child(2) { animation-delay: .06s; }
+.home > :nth-child(3), .search > :nth-child(3) { animation-delay: .12s; }
+.home > :nth-child(4), .search > :nth-child(4) { animation-delay: .18s; }
+.home > :nth-child(n+5), .search > :nth-child(n+5) { animation-delay: .24s; }
+.rail__row > * { animation: rise var(--motion) both; }
+.rail__row > :nth-child(2) { animation-delay: .03s; }
+.rail__row > :nth-child(3) { animation-delay: .06s; }
+.rail__row > :nth-child(4) { animation-delay: .09s; }
+.rail__row > :nth-child(5) { animation-delay: .12s; }
+.rail__row > :nth-child(6) { animation-delay: .15s; }
+.rail__row > :nth-child(n+7) { animation-delay: .18s; }   /* the channel panel stays still while you zap */
+
+/* Hero: a slow drift of the light behind it */
+.hero { background-size: 140% 140%, 100% 100%; animation: hero-drift 14s ease-in-out infinite alternate; }
+@keyframes hero-drift { from { background-position: 0% 0%, 0 0; } to { background-position: 30% 40%, 0 0; } }
+.hero__bar i, .pcard__bar i, .progress i { transition: width 1s linear; }
+
+/* Watch view and mini player */
+.watch.is-full .watch__stage { animation: pop var(--motion) both; }
+.watch.is-full .watch__info { animation: rise var(--motion) .08s both; }
+.watch.is-full .cpanel { animation: slide-l var(--motion) .1s both; }
+.watch.is-mini { animation: dock var(--motion) both; }
+
+/* Nav: the bubble grows in under the current item, icons lift on hover */
+
+/* Buttons and tiles: a small press */
+.btn, .rail__arrow { transition: background var(--motion), color var(--motion), border-color var(--motion), box-shadow var(--motion), transform var(--motion), opacity var(--motion); }
+.btn:active, .ctile:active .ctile__box, .pcard:active .pcard__art { transform: scale(.96); }
+.ctile__box, .pcard__art { transition: box-shadow var(--motion), transform var(--motion), border-color var(--motion) !important; will-change: transform; }
+.ctile:hover .ctile__box { transform: translateY(-2px) scale(1.02); }
+.pcard:hover .pcard__art { transform: translateY(-2px) scale(1.01); }
+.ctile .logo, .pcard__art .logo { transition: transform var(--motion); }
+.ctile__live, .pcard__badge i { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* Dialogs, menus, toasts */
+.modal-backdrop { animation: fade var(--motion) both; }
+.modal { animation: pop var(--motion) both; }
+
+/* Guide blocks */
+.block { transition: background var(--motion), border-color var(--motion), transform var(--motion); }
+.block:hover { transform: translateY(-1px); }
+
+/* Colours glide instead of snapping (hover, selection) */
+body, .nav, .topbar, .ctile__box, .cpanel, .about, .upnext, .guide { transition: background-color var(--motion), color var(--motion), border-color var(--motion); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+
+/* Animations turned off in Settings */
+[data-animations="off"] *, [data-animations="off"] *::before, [data-animations="off"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+
+/* A logo still loading: room kept for it, so tiles and cards don’t jump. */
+img.logo.is-loading { min-width: 24px; min-height: 16px; }
+img.logo:not(.is-loading) { animation: fade var(--motion) both; }
+
+/* A programme picture on its way: a plain box (logo chip hidden) until it fades in; with no picture the logo shows. */
+.pcard__art.has-image:not(:has(.is-ready)) { background: var(--hover-tint); }
+.pcard__art.has-image:not(:has(.is-ready)) .pcard__logo { visibility: hidden; }
+/* Card hover: one smooth grow (no lift, no spring), shadow easing in with it. GPU-friendly: transform only. */
+.ctile__box, .pcard__art { transition: transform var(--motion), box-shadow var(--motion), border-color var(--motion) !important; backface-visibility: hidden; transform: translateZ(0); }
+.pcard:hover .pcard__art { transform: translateZ(0) scale(1.035); }
+.ctile:hover .ctile__box { transform: translateZ(0) scale(1.05); }
+.pcard:not(button):not([role="button"]):hover .pcard__art { transform: translateZ(0); }
+.pcard:active .pcard__art, .ctile:active .ctile__box { transform: translateZ(0) scale(.98); }
+/* No GPU-layer hints on cards: with them the browser scales a fixed snapshot while growing and redraws it sharp at the
+   end, which shows as a snap. Without them the card stays sharp all the way. */
+.ctile__box, .pcard__art { will-change: auto; backface-visibility: visible; transform: none; }
+.pcard:hover .pcard__art { transform: scale(1.035); }
+.ctile:hover .ctile__box { transform: scale(1.05); }
+.pcard:not(button):not([role="button"]):hover .pcard__art { transform: none; }
+.pcard:active .pcard__art, .ctile:active .ctile__box { transform: scale(.98); }
+/* The card picture is drawn once and kept as it is while the card grows (a fixed layer), so it never redraws sharper
+   at the end of the grow. */
+.ctile__box, .pcard__art { will-change: transform; }
+.pcard__img, .ctile__box .logo, .pcard__art .logo { transition: opacity var(--motion); image-rendering: auto; }
+/* Card hover grow without resizing the picture: the card keeps a fixed slot in the layout, and its picture area (with
+   everything on it) expands a few pixels past the slot on every side. Nothing is scaled, so nothing resamples. */
+.pcard__slot, .ctile__slot { position: relative; display: block; }
+.pcard__slot { aspect-ratio: 16 / 9; }
+.ctile__slot { aspect-ratio: 1; }
+.pcard__slot > .pcard__art, .ctile__slot > .ctile__box { position: absolute; inset: 0; aspect-ratio: auto; transform: none !important; will-change: auto;
+  transition: inset var(--motion), box-shadow var(--motion), border-color var(--motion) !important; }
+.pcard:hover .pcard__slot > .pcard__art { inset: -6px; }
+.ctile:hover .ctile__slot > .ctile__box { inset: -4px; }
+.pcard:not(button):not([role="button"]):hover .pcard__slot > .pcard__art { inset: 0; }
+
+/* The selected button (current page, chosen group, layout): not clickable again, so no pointer, hover or press effect. */
+.mv__layout.is-on, [aria-current="page"]:not(.nav__item) { cursor: default; pointer-events: none; }

@@ -1,0 +1,30 @@
+.toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.toolbar__search { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 0; min-height: var(--control-h); padding: 0 14px; background: var(--surface); border: 1px solid transparent; border-radius: 999px; color: var(--muted); }
+.toolbar__search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.toolbar__search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); outline: none; }
+.toolbar__select { min-height: var(--control-h); padding: 0 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; }
+.toolbar__count { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.segmented { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--panel); }
+.segmented .btn { border-radius: 0; border: 0; padding: 0 10px; gap: 4px; }
+.segmented .btn + .btn { border-left: 1px solid var(--border); }
+@media (max-width: 420px) { .toolbar__count { display: none; } }
+@media (max-width: 720px) { .toolbar__search { flex-basis: 100%; } }
+/* The search box takes the spare width; the group select and Favourites keep a fixed size. */
+.toolbar__select { flex: 0 1 auto; width: 170px; max-width: 100%; }
+.toolbar > .btn { flex: none; }
+
+/* Clear (x) button inside the search box */
+.toolbar__clear { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.toolbar__clear:hover { background: var(--panel-hover); color: var(--text); }
+.toolbar__search input::-webkit-search-cancel-button { display: none; }
+
+/* Phones: the group select and Favourites share one full-width row under the search box. */
+@media (max-width: 760px) {
+  .toolbar__select { flex: 1 1 0; width: auto; min-width: 0; }
+  .toolbar > .btn { flex: 1 1 0; min-width: 0; }
+  .toolbar .segmented { flex: 1 1 100%; }
+  .toolbar .segmented .btn { flex: 1; }
+}
+.toolbar__steps { display: inline-flex; gap: 2px; margin-left: 4px; }
+.toolbar__step { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-dim); }
+.toolbar__step:hover { background: var(--hover-tint); color: var(--text); }

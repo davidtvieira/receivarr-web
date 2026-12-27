@@ -1,0 +1,89 @@
+/* Programme details: the picture edge to edge on top (when there is one), then channel, title, episode, when, genres,
+   description and the actions. */
+.pm { display: flex; flex-direction: column; }
+.pm__hero { position: relative; display: none; }
+.pm.has-image .pm__hero { display: block; }
+.pm__img { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 42vh; object-fit: cover; background: var(--panel); opacity: 0; transition: opacity var(--motion); }
+.pm__img.is-ready { opacity: 1; }
+.pm__img.is-squeezed { object-fit: fill; }
+/* The picture melts into the dialog at its bottom edge. */
+.pm__hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, var(--surface), transparent); pointer-events: none; }
+
+.pm__main { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 22px; }
+.pm.has-image .pm__main { margin-top: -36px; position: relative; padding-top: 0; }
+.pm:not(.has-image) .pm__chan { padding-right: 36px; }   /* clear of the close button */
+
+.pm__chan { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; color: var(--text-dim); }
+.pm__logo { display: grid; place-items: center; flex: none; }
+.pm__logo .logo { width: auto; height: 26px; min-width: 26px; max-width: 84px; object-fit: contain; border-radius: 0; background: transparent; }
+.pm__cname { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm__state { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 2px 9px; border-radius: 999px; background: var(--hover-tint); color: var(--text-dim); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pm__state.is-live { background: color-mix(in srgb, #ef4444 16%, transparent); color: #ef4444; }
+.pm__state.is-live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.8s ease-in-out infinite; }
+
+.pm__title { margin: 2px 0 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
+.pm__ep { margin: -4px 0 0; font-size: 14px; font-weight: 500; color: var(--text-dim); }
+
+.pm__when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 2px 0 0; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.pm__item { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+.pm__item svg { flex: none; color: var(--muted); }
+.pm__len { padding: 1px 9px; border-radius: 999px; background: var(--hover-tint); color: var(--text-dim); font-size: 12px; font-weight: 600; }
+.pm__bar { display: block; height: 4px; border-radius: 2px; background: var(--hover-tint); overflow: hidden; }
+.pm__bar i { display: block; height: 100%; background: var(--accent); }
+.pm__bar.is-rec i { background: var(--danger); }   /* a recording's progress (the Stop recording dialog) */
+
+.pm__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; }
+.pm__tag { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+.pm__text { margin: 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--text); white-space: pre-line; }
+.pm__text.muted { color: var(--muted); }
+
+
+.pm__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.pm__buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.pm__status { display: inline-flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 13px; }
+.pm__dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: pulse 1.8s ease-in-out infinite; }
+
+@media (max-width: 520px) {
+  .pm__main { padding: 18px 18px 18px; }
+  .pm__title { font-size: 21px; }
+  .pm__foot { flex-direction: column; align-items: stretch; } .pm__buttons { justify-content: stretch; } .pm__buttons > * { flex: 1; }
+}
+.pm__progress { display: flex; align-items: center; gap: 12px; }
+.pm__progress .pm__bar { flex: 1; }
+.pm__left { flex: none; font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+/* The dialog never grows past the screen: the picture gives way first, then a long description scrolls inside itself. */
+.modal--bare:has(.pm) { display: flex; flex-direction: column; overflow: hidden; }
+.modal--bare:has(.pm) > .modal__body { flex: 1; min-height: 0; display: flex; }
+.pm { flex: 1; min-height: 0; width: 100%; }
+.pm__hero { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.pm__img { max-height: 36vh; }
+.pm__main { flex: 1 1 auto; min-height: 0; }
+.pm__text { flex: 0 1 auto; min-height: 3.3em; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+/* The Watch menu for ended programmes: opens above the button. */
+.pm__menuwrap { position: relative; display: inline-flex; }
+.pm__menuback { position: fixed; inset: 0; z-index: 4; }
+.pm__menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; display: flex; flex-direction: column; min-width: 210px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); animation: pop var(--motion) both; }
+.pm__menu button { padding: 10px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.pm__menu button:hover, .pm__menu button:focus-visible { background: var(--hover-tint); outline: none; }
+.modal--bare:has(.pm__menu) { overflow: visible; }
+/* Record from a specific time (a dialog over the programme dialog). */
+.rf { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.rf__what { color: var(--text-dim); font-size: 14px; }
+.rf__what b { color: var(--text); }
+.rf__time { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; }
+.rf__time input { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color-scheme: light dark; }
+.rf__range { width: 100%; accent-color: var(--accent); }
+.rf__ends { display: flex; justify-content: space-between; margin-top: -8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rf__sum { font-size: 14px; color: var(--text-dim); }
+.rf__foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+
+/* A confirmation (RecordingConfirm): what the action does in a tinted box, then a foot with only the buttons, on the right */
+.pm__notice { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 0; padding: 11px 14px; border-radius: var(--radius); background: var(--accent-soft); color: var(--text); font-size: 13px; line-height: 1.5; }
+.pm__notice svg { flex: none; margin-top: 2px; color: var(--accent); }
+.pm__notice.is-danger { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.pm__notice.is-danger svg { color: var(--danger); }
+.pm__foot.is-confirm { justify-content: flex-end; margin-top: 4px; }
+.pm__foot.is-confirm .pm__buttons { flex: none; flex-wrap: nowrap; }
+/* In a normal dialog (header bar with the question, like the other dialogs): the body's own padding, none of the bare layout's */
+.pm.is-confirm .pm__main { padding: 12px 0 0; }

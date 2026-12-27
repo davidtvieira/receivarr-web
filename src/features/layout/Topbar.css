@@ -1,0 +1,27 @@
+.topbar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 0 28px; }
+.topbar__title { min-width: 0; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar__spacer { flex: 1; }
+@media (max-width: 760px) { .topbar { min-height: 56px; padding: 0 12px 0 16px; } .topbar__title { font-size: 19px; } }
+
+/* User dropdown */   /* phones: no keyboard */
+/* Phones, watch view: room for the channel name; theme, About and sign out are on every other page. */
+@media (max-width: 760px) { .topbar.is-watch .topbar__phone { display: none; } }
+
+/* Accent colour picker */
+.accent { position: relative; display: inline-flex; }
+.accent__dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(11, 11, 13,.15); }
+.accent__dot[data-swatch="green"] { background: #3ba882; }
+.accent__dot[data-swatch="blue"] { background: #3b82f6; }
+.accent__dot[data-swatch="purple"] { background: #8b5cf6; }
+.accent__dot[data-swatch="orange"] { background: #ea7a1f; }
+.accent__dot[data-swatch="mono"] { background: linear-gradient(135deg, #27272a 50%, #a1a1aa 50%); box-shadow: inset 0 0 0 1px rgba(127,127,127,.5); }
+.topbar__debug { display: none; }
+@media (max-width: 760px) { .topbar__debug { display: inline-block; } }
+.topbar__sep { align-self: stretch; width: 1px; margin: 8px 4px; background: var(--border); }
+/* Close the player: a labelled button with its own (red-tinted) background, apart from the icon buttons */
+.topbar__close.btn { gap: 6px; min-height: 32px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; font-weight: 700;
+  background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.topbar__close.btn:hover { background: var(--danger); color: #fbfbfc; }
+@media (max-width: 760px) { .topbar__close.btn { padding: 0 9px; } .topbar__close-text { display: none; } }
+.topbar__title { display: flex; align-items: center; gap: 10px; }
+.topbar__tag { flex: none; display: inline-grid; place-items: center; color: var(--muted); }   /* the replay (catch-up) icon after the channel name, grey as in the channel list */

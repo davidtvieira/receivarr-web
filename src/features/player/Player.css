@@ -1,0 +1,218 @@
+/* Everything drawn over the video uses dark-theme colours, whatever the page theme. */
+.player, .mv__tile { --text: #fafafa; --text-dim: #d4d4d8; --muted: #a1a1aa; --surface: #1f1f23; --panel: #27272a; --panel-hover: #2f2f34;
+  --border: #3f3f46; --border-soft: #2e2e33; --hover-tint: rgba(250, 250, 250,.1); color: var(--text); }
+.player { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; background: #0b0b0d; border-radius: var(--radius-lg); overflow: hidden; border: 3px solid var(--border-soft); transition: border-color var(--motion), box-shadow var(--motion); }
+.player__vslot { display: contents; }
+.player__video { width: 100%; height: 100%; display: block; background: #0b0b0d; object-fit: contain; }
+
+/* Channel info over the top of the video */
+.pinfo { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 12px; padding: 10px 10px 28px 14px; background: linear-gradient(rgba(11, 11, 13,.8), transparent); opacity: 0; transition: opacity var(--motion); }
+.pinfo__text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.pinfo__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.pinfo__actions .btn--icon { color: #fbfbfc; }
+.pinfo__actions .btn:not(.btn--icon) { background: rgba(11, 11, 13,.55); }
+.pinfo__actions [aria-pressed=true] { color: var(--fav); }
+
+.player__status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); font-size: 16px; pointer-events: none; }
+
+/* Controls and info fade in on hover, keyboard focus, while paused, and briefly after a change or a tap. */
+.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 10px 6px; background: linear-gradient(transparent, rgba(11, 11, 13,.8)); opacity: 0; transition: opacity var(--motion); }
+.player.is-paused .controls, .player.is-peek .controls, .player:has(:focus-visible) .controls,
+.player.is-paused .pinfo, .player.is-peek .pinfo, .player:has(:focus-visible) .pinfo { opacity: 1; }
+/* Hover is tracked in JS from mouse pointer events only: CSS :hover sticks after a tap on touch screens. */
+.player.is-hover .controls, .player.is-hover .pinfo { opacity: 1; }
+.controls__row { display: flex; align-items: center; gap: 4px; }
+.controls__spacer { flex: 1; }
+.controls .btn--icon { color: #fbfbfc; }
+.controls__volume { width: 84px; accent-color: var(--accent); }
+
+.seek { display: flex; align-items: center; gap: 12px; padding: 0 4px 4px; }
+.seek input { flex: 1; height: 18px; accent-color: var(--accent); }
+
+/* The green frame only shows while a channel is on the player. */
+.player.has-channel { border-color: rgba(var(--accent-rgb), 0.75); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.1), 0 10px 28px rgba(11, 11, 13, 0.4); }
+.player:fullscreen { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; width: 100%; height: 100%; }
+
+/* Previous / play-pause / next in the middle of the picture; they follow the overlay (only clickable while it is showing). */
+.player__center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 20px; opacity: 0; pointer-events: none; transition: opacity var(--motion); }
+.player__play, .player__zap { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(11, 11, 13,.55); color: #fbfbfc; transition: background var(--motion); }
+.player__play { width: 64px; height: 64px; }
+.player__zap { width: 46px; height: 46px; }
+.player__play:hover, .player__zap:hover { background: rgba(11, 11, 13,.75); }
+.player.is-paused .player__center, .player.is-peek .player__center, .player.is-hover .player__center, .player:has(:focus-visible) .player__center { opacity: 1; pointer-events: auto; }
+
+/* Browser deinterlacing: the canvas sits over the (still playing, hidden) video. */
+.player__canvas { position: absolute; inset: 0; pointer-events: none; }
+.player__video.is-deint { opacity: 0; }
+
+.player__debug { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: 60%; z-index: 5; padding: 2px 6px; border-radius: 4px; background: rgba(11, 11, 13,.7); color: #9f9; font: 11px/1.4 ui-monospace, monospace; pointer-events: none; }
+
+/* While casting the overlay stays up, with the status in the middle. */
+.player.is-casting .controls, .player.is-casting .pinfo { opacity: 1; }
+
+/* Picture size */
+.player.fit-fill .player__video { object-fit: cover; }
+.player.fit-stretch .player__video { object-fit: fill; }
+
+/* Audio and subtitle menu */
+.trackmenu { position: relative; }
+.trackmenu__panel { position: absolute; z-index: 6; right: 0; bottom: calc(100% + 6px); min-width: 170px; max-height: 60vh; overflow: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgba(11, 11, 13,.5); }
+.trackmenu__label { padding: 6px 8px 2px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.trackmenu__item { display: block; width: 100%; padding: 7px 8px; background: transparent; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; }
+.trackmenu__item:hover { background: var(--panel); }
+.trackmenu__item.is-on { color: var(--accent); font-weight: 700; }
+
+/* Picture-in-picture: the video is out in its own window, so the picture here is replaced by a note. */
+.player.is-pip .player__video, .player.is-pip .player__canvas { visibility: hidden; }
+.player.is-pip .player__center { display: none; }   /* its buttons sat right over the "Bring it back" button */
+.player__pip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0b0b0d; color: var(--text-dim); font-size: 14px; }
+
+/* Phones (portrait, and landscape/fullscreen on a touch screen): smaller player buttons so they don't cover the picture. */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .controls { padding: 16px 6px 2px; }
+  .controls__row { gap: 2px; }
+  .controls .btn--icon { --control-h: 32px; }
+  .controls .btn--icon svg { width: 18px; height: 18px; }
+  .controls__volume { width: 64px; }
+  .player__center { gap: 14px; }
+  .player__play { width: 46px; height: 46px; }
+  .player__play svg { width: 24px; height: 24px; }
+  .player__zap { width: 34px; height: 34px; }
+  .player__zap svg { width: 16px; height: 16px; }
+}
+
+/* Loading or buffering: only the logo in the middle, no play/pause or channel arrows over it. */
+.player.is-loading .player__center { visibility: hidden; }
+
+/* ---- Clean overlay (2026-12 redesign). Later rules here replace the older ones above. ---- */
+.player { border: 0; }
+.pinfo { padding: 18px 16px 48px 22px; background: linear-gradient(rgba(11, 11, 13,.72), rgba(11, 11, 13,.35) 55%, transparent); transition: opacity var(--motion); }
+.pinfo__tag { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; background: #e5484d; color: #fbfbfc; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.pinfo__tag.is-replay { background: var(--accent); }
+.pinfo__title { min-width: 0; margin: 0; font-size: clamp(17px, 2vw, 24px); font-weight: 700; line-height: 1.2; color: #fbfbfc; text-shadow: 0 1px 8px rgba(11, 11, 13,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pinfo__actions .btn--icon { color: #fbfbfc; border-radius: 50%; }
+.pinfo__actions [aria-pressed=true] { color: var(--fav); }
+
+/* Bottom bar */
+.controls { padding: 48px 14px 10px; background: linear-gradient(transparent, rgba(11, 11, 13,.35) 45%, rgba(11, 11, 13,.75)); transition: opacity var(--motion); }
+.controls__row { gap: 2px; }
+.controls .btn--icon { color: #fbfbfc; border-radius: 50%; }
+.controls .btn--icon:hover { background: rgba(250, 250, 250,.14); }
+
+/* Volume: the slider slides open next to the speaker on hover or focus. */
+.controls__vol { display: flex; align-items: center; }
+.controls__volume { width: 0; opacity: 0; margin: 0; transition: width var(--motion), opacity var(--motion), margin var(--motion); }
+.controls__vol:hover .controls__volume, .controls__vol:focus-within .controls__volume { width: 84px; opacity: 1; margin: 0 8px 0 2px; }
+@media (pointer: coarse) { .controls__volume { display: none; } }
+
+/* LIVE / behind pill */
+.controls__time { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 4px 10px; border: 0; border-radius: 999px; background: rgba(250, 250, 250,.14); color: #fbfbfc;
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--motion); }
+.controls__time:hover { background: rgba(250, 250, 250,.24); }
+
+/* Thin seek bar */
+.seek { display: block; padding: 0 6px 6px; }
+
+/* Range inputs (seek and volume): a thin track, accent fill up to the thumb, a small dot as the thumb. */
+.range { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; --fill: 0%; --h: 4px; }
+.range--seek { width: 100%; --h: 4px; transition: --h var(--motion); }
+.seek:hover .range--seek { --h: 6px; }
+.range::-webkit-slider-runnable-track { height: var(--h); border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--fill), rgba(250, 250, 250,.3) var(--fill)); }
+.range::-moz-range-track { height: var(--h); border-radius: 999px; background: rgba(250, 250, 250,.3); }
+.range::-moz-range-progress { height: var(--h); border-radius: 999px; background: var(--accent); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: calc((var(--h) - 12px) / 2); border: 0; border-radius: 50%; background: #fbfbfc; box-shadow: 0 1px 4px rgba(11, 11, 13,.4); transform: scale(.8); transition: transform var(--motion); }
+.range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fbfbfc; box-shadow: 0 1px 4px rgba(11, 11, 13,.4); }
+.range:hover::-webkit-slider-thumb, .range:focus-visible::-webkit-slider-thumb { transform: scale(1); }
+
+/* Centre: frosted round buttons; hidden while a message (error, retrying) is in the middle. */
+.player__play, .player__zap { background: rgba(250, 250, 250,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background var(--motion), transform var(--motion); }
+.player__play:hover, .player__zap:hover { background: rgba(250, 250, 250,.26); transform: scale(1.06); }
+.player__play { width: 72px; height: 72px; }
+.player__center { gap: 28px; transition: opacity var(--motion); }
+.player.is-message .player__center { visibility: hidden; }
+.player__status { font-size: 15px; color: rgba(250, 250, 250,.85); text-shadow: 0 1px 6px rgba(11, 11, 13,.6); }
+
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .pinfo { padding: 12px 10px 32px 14px; }
+  .controls { padding: 32px 8px 4px; }
+  .player__play { width: 54px; height: 54px; }
+}
+
+.trackmenu__item { display: flex; flex-direction: column; gap: 1px; }
+.trackmenu__hint { color: var(--muted); font-size: 11px; font-weight: 400; }
+.trackmenu__panel { min-width: 220px; }
+
+/* Centre buttons: plain white icons with a soft shadow (no frosted discs); prev/next set well apart from play. */
+.player__play, .player__zap { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: #fbfbfc; filter: drop-shadow(0 2px 6px rgba(11, 11, 13,.55)); }
+.player__play:hover, .player__zap:hover { background: rgba(11, 11, 13,.28); transform: scale(1.08); }
+.player__play { width: 80px; height: 80px; }
+.player__play svg { width: 44px; height: 44px; }
+.player__zap svg { width: 30px; height: 30px; }
+.player__center { gap: clamp(48px, 10vw, 120px); }
+@media (max-width: 600px) { .player__center { gap: 40px; } .player__play { width: 60px; height: 60px; } .player__play svg { width: 34px; height: 34px; } }
+.player__debug .is-event { color: #fc8; }
+.player__debug-copy { pointer-events: auto; margin-top: 3px; padding: 1px 8px; border: 1px solid #9f9; border-radius: 4px; background: transparent; color: #9f9; font: inherit; cursor: pointer; }
+.player__debug-copy:hover { background: rgba(153,255,153,.15); }
+
+/* Dispatcharr's source details as pills under the programme (PlayerInfo) */
+
+/* Status over the video: while it is still trying (loading, buffering, reconnecting, converting) the logo animation alone; a final message (an error, press play, casting) as a soft card. */
+.player__wait { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: fade var(--motion) both; }
+.player__note { max-width: 460px; margin: 0; padding: 12px 18px; border: 1px solid rgba(250, 250, 250,.14); border-radius: var(--radius-lg); background: rgba(11, 11, 13,.55); color: rgba(250, 250, 250,.92); font-size: 14px; line-height: 1.45; text-shadow: none; backdrop-filter: blur(6px); animation: fade var(--motion) both; }
+.player__note small { display: block; margin-top: 6px; font-size: 12px; color: rgba(250, 250, 250,.6); }
+
+/* A channel starting (or reconnecting): hide the last picture of the previous one, so only black and the logo show.
+   Plain buffering mid-programme keeps the picture. */
+.player.is-starting .player__video, .player.is-starting .player__canvas { visibility: hidden; }
+
+/* Programme times under the title: start, a bar of how far in it is (live), end, time left. */
+.pinfo__catchup { display: flex; flex: none; color: rgba(250, 250, 250,.7); }
+.pinfo__meta { display: flex; flex: none; align-items: center; gap: 12px; font-size: 12px; color: rgba(250, 250, 250,.75); font-variant-numeric: tabular-nums; }
+.pinfo__tech { color: rgba(250, 250, 250,.55); white-space: nowrap; }
+
+/* The shade behind the controls follows the accent: dark green rather than plain black. */
+.controls { background: linear-gradient(transparent, rgba(var(--accent-rgb), .12) 35%, color-mix(in srgb, rgb(var(--accent-rgb)) 22%, rgba(11, 11, 13,.8))); }
+
+/* Small players (phones, narrow windows), sized by the player's own width: a short, readable overlay. Channel and title
+   on two lines, no times or progress bar, no source pills, smaller centre buttons. */
+.player { container: player / inline-size; }
+@container player (max-width: 560px) {
+  .pinfo { padding: 8px 6px 22px 12px; background: linear-gradient(rgba(11, 11, 13,.82), rgba(11, 11, 13,.45) 60%, transparent); }
+  .pinfo__tag { padding: 1px 6px; font-size: 9px; }
+  .pinfo__title { font-size: 15px; }
+  .pinfo__text { gap: 8px; }
+  .pinfo__catchup { display: none; }
+  .pinfo__tech { display: none; }
+  .pinfo__actions .btn--icon { width: 32px; height: 32px; }
+  .player__center { gap: 32px; }
+  .player__play { width: 52px; height: 52px; }
+  .player__play svg { width: 30px; height: 30px; }
+  .player__zap svg { width: 22px; height: 22px; }
+  /* Bottom bar: compact, buttons and seek bar close together, little space under them. */
+  .controls { padding: 20px 4px 0; }
+  .controls__row { gap: 0; }
+  .controls .btn--icon { --control-h: 30px; width: 30px; height: 30px; }
+  .controls .btn--icon svg { width: 17px; height: 17px; }
+  .controls__time { margin-left: 2px; padding: 2px 8px; font-size: 11px; }
+  .seek { padding: 0 6px 0; }
+  .range--seek { height: 12px; }
+}
+@container player (max-width: 560px) {
+  .trackmenu__panel { max-height: calc(56.25cqw - 52px); min-width: 170px; padding: 4px; }
+  .trackmenu__hint { display: none; }
+}
+.player__debug { left: auto; right: 10px; top: 56px; transform: none; max-width: 45%; text-align: right; }   /* top right, under the favourite star */
+
+/* Fullscreen always shows the whole picture: Fill (which crops) acts as Fit there. */
+.player:fullscreen.fit-fill .player__video { object-fit: contain; }
+.player.has-channel:not(.is-hover):not(.is-peek):not(.is-paused) { cursor: none; }   /* the mouse stopped: controls hide, the cursor too */
+
+/* A failed stream: the message with its Reload button underneath (the status layer itself ignores the pointer). */
+.player__problem { display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: auto; }
+
+.player__zap:disabled, .player__zap:disabled:hover { opacity: .35; cursor: default; background: transparent; transform: none; }
+
+.controls__golive { margin-left: 8px; padding-left: 8px; border-left: 1px solid rgba(250, 250, 250,.3); font-weight: 700; }
+button.pinfo__tag { border: 0; cursor: pointer; font-family: inherit; }
+.player__zap.player__skip { width: 52px; height: 52px; }
+@media (max-width: 600px) { .player__zap.player__skip { width: 40px; height: 40px; } .player__zap.player__skip svg { width: 30px; height: 30px; } }

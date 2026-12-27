@@ -1,0 +1,99 @@
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 16px; border: 1px solid transparent; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); font-weight: 500; white-space: nowrap; }
+.btn:hover { background: color-mix(in srgb, var(--text) 18%, transparent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.is-loading { cursor: default; }
+.btn .spinner { stroke: currentColor; }
+.btn--action { background: color-mix(in srgb, var(--accent) var(--soft), transparent); color: var(--accent); }
+.btn--action:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.btn--danger { background: color-mix(in srgb, var(--danger) var(--soft), transparent); color: var(--danger); }
+.btn--danger:hover { background: color-mix(in srgb, var(--danger) 26%, transparent); }
+.btn--cancel { background: transparent; color: var(--text-dim); }
+.btn--cancel:hover { background: var(--hover-tint); }
+/* Puts right what a warning is about, inside that warning. Yellow text can't be read on a light theme. */
+.btn--warning { background: color-mix(in srgb, var(--warning) 40%, transparent); }
+.btn--warning:hover { background: color-mix(in srgb, var(--warning) 55%, transparent); }
+[data-theme=dark] .btn--warning { background: color-mix(in srgb, var(--warning) 24%, transparent); color: var(--warning); }
+[data-theme=dark] .btn--warning:hover { background: color-mix(in srgb, var(--warning) 34%, transparent); }
+.btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn.is-active:hover { background: rgba(var(--accent-rgb), .18); border-color: var(--accent); }
+/* Ghost/icon toggles inside the player sit on video: keep them white there. */
+.player .btn.is-active, .mv .btn.is-active { color: #fbfbfc; }
+.btn--ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
+.btn--ghost:hover { background: var(--panel); border-color: transparent; }
+.btn--icon { width: var(--control-h); padding: 0; background: transparent; border-color: transparent; color: var(--text-dim); }
+.btn--icon:hover { background: var(--hover-tint); border-color: transparent; color: var(--text); }
+
+/* Switch: on or off (as the TV's) */
+.switch { flex: none; display: inline-flex; width: 46px; height: 26px; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--text) 18%, transparent); cursor: pointer; transition: background var(--motion); }
+.switch i { width: 20px; height: 20px; border-radius: 50%; background: var(--text-dim); box-shadow: 0 1px 3px rgba(11, 11, 13, .3); transition: transform var(--motion), background var(--motion); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] i { background: var(--on-accent); transform: translateX(20px); }
+
+/* Channel logos (guide, cards, modal) */
+.logo { flex: none; width: 30px; height: 30px; border-radius: 5px; background: transparent; object-fit: contain; }
+.logo--fallback { background: var(--surface); display: grid; place-items: center; color: var(--muted); font-size: 11px; font-weight: 700; }
+
+/* Spinner: keeps moving with animations off (a still one would look stuck), hence the doubled classes and !important.
+   Same timing as Android's (core/ui/Spinner.kt). */
+.spinner { flex: none; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.spinner__ring { opacity: .18; }
+.spinner.spinner { animation: spin 1.6s linear infinite !important; }
+.spinner .spinner__arc.spinner__arc { animation: spinner-stretch 1.3s cubic-bezier(.45, 0, .3, 1) infinite !important; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinner-stretch {
+  0% { stroke-dasharray: 4 100; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 70 100; stroke-dashoffset: -15; }
+  100% { stroke-dasharray: 4 100; stroke-dashoffset: -100; }
+}
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(11, 11, 13,.65); }
+.modal { width: 600px; max-width: 100%; max-height: 90vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.modal--wide { width: 960px; }
+.modal__head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 18px; border-bottom: 1px solid var(--border-soft); }
+.modal__head h2 { font-size: 15px; font-weight: 600; }
+.modal__title { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.modal__body { padding: 8px 18px 18px; }
+
+/* Toast */
+/* As on the Android TV app: a dark, nearly opaque card at the top right (whatever the theme), the icon in a circle
+   tinted with its tone, errors with a red edge. */
+.toast { position: fixed; top: 20px; right: 24px; z-index: 60; display: flex; align-items: center; gap: 12px;
+  width: max-content; min-width: 260px; max-width: min(92vw, 440px); padding: 12px 14px 12px 12px; border: 1px solid rgba(250, 250, 250, .08); border-radius: 14px;
+  background: rgba(31, 31, 35, .95); color: #fafafa; box-shadow: 0 12px 32px rgba(10, 10, 12, .45); font-size: 14px; line-height: 1.4;
+  animation: toast-in var(--motion); }
+.toast--error { border-color: var(--tone); }
+.toast__icon { flex: none; box-sizing: content-box; padding: 7px; border-radius: 50%; color: var(--tone); background: color-mix(in srgb, var(--tone) 20%, transparent); }
+.toast__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast__close { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: -2px -4px -2px 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #a1a1aa; cursor: pointer; }
+.toast__close:hover { background: rgba(250, 250, 250, .14); color: #fafafa; }
+.toast--info  { --tone: var(--accent); }   /* confirmations follow the accent colour; warnings and errors keep amber and red */
+.toast--warn  { --tone: #f59e0b; cursor: pointer; }
+.toast--error { --tone: #ef4444; cursor: pointer; }
+.toast--out { animation: toast-out var(--motion) forwards; pointer-events: none; }
+@keyframes toast-out { to { opacity: 0; transform: translateX(33%); } }
+@keyframes toast-in { from { opacity: 0; transform: translateX(33%); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast--out { animation: none; } }
+
+/* Badge */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* Progress bar (programme progress) */
+.progress { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+/* Bare dialog: no header bar, the close button floats over the top right corner (often over a picture). */
+.modal--bare { position: relative; }
+.modal--bare > .modal__body { padding: 0; }
+.modal__x { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(17,19,24,.55); color: #fbfbfc; cursor: pointer; backdrop-filter: blur(8px); transition: background var(--motion); }
+.modal__x:hover { background: rgba(17,19,24,.8); }
+.modal__x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Loading.jsx: a small logo for a value on its way, and a centred one for a whole area */
+.skel { display: inline-block; vertical-align: middle; }
+.loading { display: grid; place-items: center; min-height: 160px; padding: 32px 0; }
+/* Fixed logo boxes: the box never grows to a big logo file's own size (a tall logo overflowed the Explore list). */
+.rec__logo, .crow__logo, .hero__chanlogo, .pm__logo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.rec__logo .logo, .crow__logo .logo, .hero__chanlogo .logo, .pm__logo .logo { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }

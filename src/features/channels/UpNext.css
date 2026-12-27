@@ -1,0 +1,13 @@
+.upnext { flex: none; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); }
+/* Four cards side by side; two per row on narrow screens. */
+/* One scrolling row: earlier | on now (highlighted) | to come; the others dimmed, full on hover. */
+.upnext__strip { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 8px; scroll-behavior: smooth; scrollbar-width: thin; }
+.upnext__item { flex: none; width: 220px; transition: opacity var(--motion); }
+.upnext__item .pcard { width: 100%; }
+.upnext__item.is-past, .upnext__item.is-next { opacity: .55; }
+.upnext__item.is-past:hover, .upnext__item.is-next:hover { opacity: 1; }
+
+.upnext__strip { cursor: grab; user-select: none; }
+.upnext__strip.is-dragging { cursor: grabbing; scroll-behavior: auto; }
+.upnext__strip.is-dragging * { pointer-events: none; }
+.upnext__strip { padding: 10px 8px 12px; margin: -10px -8px -12px; }   /* room for a card growing on hover (the scrolling row clips anything outside it) */

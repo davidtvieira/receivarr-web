@@ -1,0 +1,146 @@
+/* The watch area holds the one player for the whole app (it is never unmounted, so moving between pages never reloads the stream).
+   is-full: the watch view (player, programme info, channel panel). is-mini: a small player docked in the corner while you browse.
+   is-off: nothing playing. */
+.watch.is-off { display: none; }
+
+.watch.is-full { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.watch__main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.watch.is-full .watch__stage { width: min(100%, calc(55dvh * 16 / 9)); margin: 0 auto; }   /* small enough to leave the details in view; full screen is the player's button */
+.watch.is-full.is-multi .watch__stage { width: 100%; }
+.watch.is-full.is-multi.mv-pip .watch__stage { width: min(100%, calc((100dvh - 92px) * 16 / 9)); }   /* as big as fits the window */
+.watch .player { border: 0; border-radius: var(--radius-xl); box-shadow: none; }
+.watch .player.has-channel { box-shadow: var(--shadow-lg); border: 0; }
+.watch__info { display: flex; flex-direction: column; gap: 16px; }   /* About full width, Up next (picture cards) under it */
+.watch__info .about { border: 0; }
+.watch__info .upnext { padding: 16px 18px; background: var(--surface); border: 0; border-radius: var(--radius-lg); }
+.watch__info .upnext { max-height: none; }
+
+/* Channel panel */
+.cpanel { position: sticky; top: 0; display: flex; flex-direction: column; max-height: calc(100dvh - 110px); overflow: hidden; background: var(--surface); border-radius: var(--radius-xl); }
+.cpanel__head { flex: none; display: flex; align-items: center; gap: 6px; padding: 14px 14px 8px; }
+.cpanel__search { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: 999px; background: var(--panel); color: var(--muted); border: 1px solid var(--border-soft); }
+.cpanel__search:focus-within { border-color: var(--accent); }
+.cpanel__search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); outline: none; }
+.cpanel .cpanel__search input:focus-visible { outline: none; }   /* the pill's own border shows the focus, also by remote or keyboard */
+.cpanel__groups { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 8px; scrollbar-width: none; }
+.cpanel__groups .chip { flex: none; white-space: nowrap; }
+.cpanel__body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 6px 14px 16px; }
+.cpanel__h { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--text-dim); }
+
+/* Mini player */
+.watch.is-mini { position: fixed; z-index: 30; right: 20px; bottom: 20px; width: 380px; max-width: calc(100vw - 24px); }
+.watch.is-mini .watch__stage { overflow: hidden; border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow-lg); }
+.watch.is-mini .player, .watch.is-mini .mv__tile { border-radius: 0; box-shadow: none; }
+.mini__bar { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 14px; }
+.mini__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mini__name b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini__name span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 1100px) {
+  .watch.is-full { grid-template-columns: minmax(0, 1fr); }
+  .cpanel { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .watch__info { grid-template-columns: 1fr; }
+  .watch.is-full .watch__stage { width: 100%; }
+  .watch .player { border-radius: var(--radius-lg); }
+  .watch.is-mini { right: 12px; bottom: calc(var(--tabbar-h) + 12px); width: min(320px, calc(100vw - 24px)); }
+}
+/* Mini player while browsing other pages: only the big play/pause in the middle; no info, controls bar or channel arrows. */
+.watch.is-mini .pinfo, .watch.is-mini .controls, .watch.is-mini .player__zap { display: none; }
+.mini__name { cursor: pointer; border-radius: 6px; }
+.mini__name:hover b { text-decoration: underline; }
+.mini__name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Dragging the mini player by its bar; resizing it from the top-left corner. */
+.mini__bar { position: relative; cursor: grab; touch-action: none; user-select: none; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; }
+.mini__resize { position: absolute; left: 0; top: 0; width: 16px; height: 16px; z-index: 2; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, rgba(250, 250, 250,.55) 0 2px, transparent 2px 5px, rgba(250, 250, 250,.35) 5px 7px, transparent 7px); border-top-left-radius: var(--radius-lg); opacity: .6; }
+.mini__resize:hover { opacity: 1; }
+@media (max-height: 500px) { .watch.is-mini { width: min(260px, calc(100vw - 24px)); } }
+
+/* Multiview: the channel panel follows the layout (wide screens; under 1100 px it is below anyway).
+   Side by side and picture in picture: the panel goes under the screens, full width.
+   Stacked: the column of tiles is as wide as lets all of them (--mvn, the Add tile included) fit the screen height; the panel takes the rest. */
+@media (min-width: 1101px) {
+  .watch.is-full:is(.mv-row, .mv-pip) { grid-template-columns: minmax(0, 1fr); }
+  /* The players stay put and only the channel list scrolls: the watch view is exactly the window's height, the players
+     taking what they need (capped so the list keeps at least 280 px) and the list the rest. */
+  .watch.is-full:is(.mv-row, .mv-pip) { height: 100%; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+  .watch.is-full.mv-row .watch__stage { width: min(100%, calc((100dvh - 92px - 280px) * 16 / 9 * var(--mvn, 2))); }
+  .watch.is-full.is-multi.mv-pip .watch__stage { width: min(100%, calc((100dvh - 92px - 280px) * 16 / 9)); }
+  .watch.is-full:is(.mv-row, .mv-pip) .cpanel { position: static; min-height: 0; max-height: 100%; }
+  .watch.is-full.mv-col { grid-template-columns: minmax(260px, min(calc(100% - 360px), calc((100dvh - 92px - (var(--mvn, 2) - 1) * 10px) / var(--mvn, 2) * 16 / 9))) minmax(340px, 1fr); }
+  .watch.is-full.mv-col .mv__grid.is-col { max-width: none; }
+  /* Grid: as big as lets every row fit the screen height (--mvgw: columns / rows); the panel takes the rest. */
+  .watch.is-full.mv-grid { grid-template-columns: minmax(260px, min(calc(100% - 360px), calc((100dvh - 92px) * 16 / 9 * var(--mvgw, 1)))) minmax(340px, 1fr); }
+}
+
+/* Mini player in Multiview: only the lead tile (the big one in pip, else the one heard), full size; the others keep playing out of sight (reopening the
+   player brings the grid back as it was). No layout picker, Add tile or tile bar: the mini bar has the name and X. */
+.watch.is-mini.is-multi .mv__layouts, .watch.is-mini.is-multi .mv__add, .watch.is-mini.is-multi .mv__bar { display: none; }
+.watch.is-mini.is-multi .mv__grid { display: block; gap: 0; }
+.watch.is-mini.is-multi .mv__tile:not(.is-lead) { display: none; }
+.watch.is-mini.is-multi .mv__tile.is-lead { position: static; width: 100%; box-shadow: none; border-radius: 0; }
+/* Channel panel rows (ChannelPanel.jsx): logo, name, what is on now. Always one column, whatever the layout. */
+.crows { display: flex; flex-direction: column; gap: 4px; }
+.crow { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 10px 7px 7px; border: 0; border-radius: var(--radius); background: transparent;
+  color: var(--text); text-align: left; cursor: pointer; transition: background var(--motion); }
+.crow:hover, .crow:focus-visible { background: var(--panel-hover, var(--hover-tint)); }
+.crow.is-selected { background: var(--accent-soft); }
+.crow__logo { position: relative; display: grid; place-items: center; flex: none; width: 52px; height: 38px; padding: 4px; border-radius: 8px; background: var(--surface); }
+.crow__logo .logo { width: 100%; height: 100%; border-radius: 0; background: transparent; object-fit: contain; }
+.crow__logo .logo--fallback { display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.crow__num { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px;
+  background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--panel), 0 2px 6px rgba(11, 11, 13,.25); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.crow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.crow__name { font-size: 12px; font-weight: 600; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow__title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow__none { font-size: 13px; color: var(--muted); }
+.crow__time { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.crow__bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border-soft); overflow: hidden; }
+.crow__bar i { display: block; height: 100%; background: var(--accent); }
+/* The star beside the filter: only the favourites */
+.cpanel__fav { flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--border-soft); border-radius: 50%;
+  background: var(--panel); color: var(--text-dim); cursor: pointer; transition: border-color var(--motion), color var(--motion), background var(--motion); }
+.cpanel__fav:hover { border-color: var(--border); color: var(--text); }
+.cpanel__fav.is-on { border-color: var(--fav); color: var(--fav); background: color-mix(in srgb, var(--fav) 12%, transparent); }
+.cpanel__search { min-width: 0; }   /* shrinks so the dropdown beside it always fits */
+/* The panel beside the player (or the screens): exactly as tall as the column next to it, its list scrolling inside. */
+@media (min-width: 1101px) {
+  .watch.is-full:not(.mv-row, .mv-pip) .cpanel { align-self: stretch; height: 0; min-height: max(100%, calc(100dvh - 80px)); max-height: none; position: static; }
+}
+.crow__logo, .crow:hover .crow__logo, .crow.is-on .crow__logo { background: transparent; border-color: transparent; box-shadow: none; }   /* no box behind the logo (it showed on the hovered row) */
+.watch.is-full .watch__stage, .watch.is-full .watch__main, .watch.is-full .player, .watch.is-full .mv__tile, .watch.is-full .mv, .watch.is-full .mv__grid { box-shadow: none !important; filter: none; }   /* no drop shadow under the player */
+.crow__name { display: flex; align-items: center; gap: 5px; }
+.crow__catchup { flex: none; color: var(--muted); }
+.crow__catchup { display: inline-grid; place-items: center; }
+/* One channel (not Multiview), wide screens: the player as big as lets About and the schedule under it still fit the
+   screen height (about 470 px of the height is topbar, About, Schedule and gaps); the channel panel takes the rest. */
+@media (min-width: 1101px) {
+  .watch.is-full:not([class*="mv-"]) { grid-template-columns: minmax(480px, min(calc(100% - 360px), calc((100dvh - 470px) * 16 / 9))) minmax(340px, 1fr); }
+}
+/* The next programme on the right of each row (as in Explore's list), when the panel has room for it. */
+.cpanel { container-type: inline-size; }
+.crow__next { display: none; flex: 0 0 38%; min-width: 0; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 1px solid var(--border-soft); text-align: left; }
+.crow__nmeta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.crow__ntitle { font-size: 13px; font-weight: 600; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (min-width: 440px) { .crow__next { display: flex; } }
+.crow__next { align-self: stretch; justify-content: center; margin: -7px -10px -7px 0; padding: 7px 10px 7px 12px; }   /* covers the whole right part of the row (its padding too), so hovering anywhere there shows the next programme 's description */
+/* The watch view fits the window, nothing to scroll: the player takes the height the details (200px) and the schedule
+   (190px) leave, and they are exactly as wide as it; the channel panel takes the rest of the width. 494px is all of that
+   column but the player, with the bar over the page. Windows too short for it scroll, as before. */
+@media (min-width: 1101px) {
+  .app__scroll:has(> .watch.is-full:not(.is-multi)) { display: flex; flex-direction: column; padding-bottom: 12px; }
+  .watch.is-full:not(.is-multi) { flex: 1; min-height: 0; width: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch;
+    grid-template-columns: max(427px, min(100% - 360px, (100dvh - 494px) * 16 / 9)) minmax(340px, 1fr); }
+  .watch.is-full:not(.is-multi) .watch__main { min-height: 0; gap: 12px; }
+  .watch.is-full:not(.is-multi) .watch__stage { flex: 1 1 0; min-height: 240px; width: 100%; container-type: size; }
+  .watch.is-full:not(.is-multi) .watch__stage > * { width: min(100cqw, calc(100cqh * 16 / 9)); margin-inline: auto; }
+  .watch.is-full:not(.is-multi) .watch__info { flex: none; gap: 12px; }
+  .watch.is-full:not(.is-multi) .about { height: 200px; }
+  .watch.is-full:not(.is-multi) .about__main { gap: 6px; }
+  .watch.is-full:not(.is-multi) .watch__info .upnext { height: 190px; padding: 12px 16px; gap: 8px; overflow: hidden; }
+  .watch.is-full:not(.is-multi) .upnext__item { width: 168px; }
+  .watch.is-full:not(.is-multi) .cpanel { height: 0; min-height: 100%; }
+}

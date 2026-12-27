@@ -1,0 +1,8 @@
+.pin { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.pin__field { display: flex; flex-direction: column; gap: 8px; align-items: center; color: var(--text-dim); }
+.pin__field input { width: 8ch; font-size: 28px; letter-spacing: 0.4em; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.pin__error { color: var(--danger); margin: 0; }
+.pin__picker { display: flex; flex-direction: column; gap: 10px; }
+.pin__search { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.pin__list { max-height: 50vh; overflow: auto; }
+.pin__row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 4px; cursor: pointer; }

@@ -1,0 +1,64 @@
+.guide { flex: 1; min-height: 0; overflow: auto; cursor: grab; overscroll-behavior-x: contain; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); }
+.guide.is-panning, .guide.is-panning * { cursor: grabbing; user-select: none; }
+.guide__inner { position: relative; }
+
+/* time header (sticks to the top while rows scroll) */
+.guide__head { position: sticky; top: 0; z-index: 3; display: flex; height: 34px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.guide__corner { position: sticky; left: 0; z-index: 4; flex: none; width: var(--chan-w, 208px); display: flex; align-items: center; padding: 0 14px; background: var(--surface); border-right: 1px solid var(--border-soft); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.guide__slot { flex: none; display: flex; align-items: center; padding-left: 8px; border-left: 1px solid var(--border-soft); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.guide__slot.is-day { color: var(--accent); font-weight: 700; border-left-color: var(--accent-strong); }
+
+/* rows */
+.guide__row { display: flex; height: 80px; border-bottom: 1px solid var(--border-soft); }
+.guide.is-narrow .guide__row { height: 68px; }
+.guide__channel .logo { width: 52px; height: 40px; }
+.guide.is-narrow .guide__channel .logo { width: 36px; height: 32px; }
+.guide__row.is-selected { background: var(--accent-soft); }
+.guide__cell { position: sticky; left: 0; z-index: 2; flex: none; width: var(--chan-w, 208px); background: var(--surface); border-right: 1px solid var(--border-soft); }
+.guide__channel { width: 100%; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 40px 0 14px; background: transparent; border: 0; border-radius: 0; color: var(--text); text-align: left; }
+.guide__cell:hover { background: var(--panel); }
+.is-remote .guide__row:has(.block:focus) .guide__cell { background: var(--panel-hover); }   /* a programme is selected with the remote: its channel is lit too */
+.guide__row.is-selected .guide__cell { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: inset 3px 0 0 var(--accent); }
+.guide__fav { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); opacity: .55; }
+.guide__fav:hover { opacity: 1; color: var(--text); background: var(--panel-hover); }
+.guide__fav.is-on { opacity: 1; color: var(--fav); }
+.guide__nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.guide__hit { font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide__name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide__catchup { flex: none; display: flex; color: var(--accent); }
+
+/* programmes */
+.guide__track { position: relative; flex: none; }
+.block { position: absolute; top: 6px; bottom: 6px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 10px; min-height: 0; text-align: left; overflow: hidden; background: var(--panel); border: 1px solid var(--border-soft); border-radius: 4px; color: var(--text); }
+.block:hover { background: var(--panel-hover); border-color: var(--border); }
+.block__title { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block__time { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.block.is-now { background: linear-gradient(to right, var(--accent), var(--accent-strong)); border-color: var(--accent); }
+.block.is-now { color: var(--on-accent); }
+.block.is-now .block__time { color: color-mix(in srgb, var(--on-accent) 80%, transparent); }
+.block.is-past:not(.is-replayable) { opacity: .5; }
+.block.is-replayable .block__time { color: var(--accent); }
+
+/* now marker */
+.guide__now { position: absolute; top: 0; bottom: 0; z-index: 1; width: 2px; background: var(--accent); pointer-events: none; }
+.guide__now span { position: absolute; top: 6px; left: 6px; padding: 1px 6px; border-radius: 3px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.guide__empty { padding: 24px; color: var(--muted); }
+
+/* Search hits (theme colour): the programme that matched gets a frame, the matching words are marked, and the channel says if it is on now or next. */
+.block.is-match { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px var(--accent); }
+.block.is-match mark { background: var(--accent); color: var(--on-accent); border-radius: 2px; padding: 0 2px; }
+.block.is-match.is-now mark { background: var(--on-accent); color: var(--accent); }
+
+
+/* Phone-sized guide: a narrow channel column (logo and name; the favourite star and catch-up mark live in the player there). */
+.guide.is-narrow .guide__corner { padding: 0 10px; }
+.guide.is-narrow .guide__channel { gap: 8px; padding: 0 8px; }
+.guide.is-narrow .guide__fav, .guide.is-narrow .guide__catchup { display: none; }
+.guide.is-narrow .guide__name { font-size: 12px; }
+
+/* No scrollbars on the guide: it scrolls by drag, wheel, touch and the Earlier/Now/Later buttons. */
+.guide { scrollbar-width: none; }
+.guide::-webkit-scrollbar { display: none; }
+.block.is-current { background: var(--accent) !important; color: var(--on-accent); border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .35); z-index: 1; }
+.block.is-current .block__time { color: rgba(250, 250, 250,.85); }
+.block.is-current mark { background: rgba(250, 250, 250,.3); color: inherit; }

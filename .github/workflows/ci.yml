@@ -1,0 +1,29 @@
+name: CI
+# Pull requests only (work on dev is built and tested on your own machine); pushes to main are tested by release.yml.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency: # a newer push to the pull request replaces the run
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: docker build .

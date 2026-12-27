@@ -1,0 +1,58 @@
+/* Settings and Account: cards of rows, as on the Android TV app. */
+.spage { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 940px; padding: 4px 24px 48px; }
+.ssec { display: flex; flex-direction: column; gap: 8px; }
+.scard { border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface); }
+.srow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--border-soft); }
+.srow:first-child { border-top: 0; }
+.srow__text { display: flex; flex-direction: column; gap: 3px; }
+.srow__text small, .srow__name { color: var(--muted); font-size: 13px; }
+.srow__value { font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--text-dim); font: inherit; font-size: 13px; cursor: pointer; }
+.chip:hover { background: var(--hover-tint); color: var(--text); }
+.chip.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.who__avatar { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 30px; font-weight: 700; }
+.who__text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.who__name, .who__sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who__name { font-size: 24px; font-weight: 700; }
+.who__sub { color: var(--muted); font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface); }
+.stat__label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.stat__value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat__value.is-ok { color: #3ba882; }
+.stat__value.is-warn { color: var(--warning); }
+.stat__value.is-bad { color: var(--danger); }
+.stat__note { color: var(--muted); font-size: 12px; }
+.stat__ip { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sactions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.who__actions { display: flex; gap: 10px; }
+@media (max-width: 760px) { .spage { padding: 4px 12px 32px; } .who__actions { width: 100%; } .who__actions > * { flex: 1; justify-content: center; } }
+.lcard { display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--accent); border-radius: var(--radius-xl); background: linear-gradient(135deg, var(--accent-soft), var(--panel) 70%); }
+.lcard__head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.lcard__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--accent); color: var(--on-accent); }
+.lcard__text { min-width: 0; }
+.lcard__name, .lcard__host { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcard__name { font-size: 20px; font-weight: 700; }
+.lcard__host { color: var(--muted); font-size: 13px; }
+.lcard__facts { display: flex; flex-wrap: wrap; gap: 12px; }
+.lcard__fact { flex: 1; min-width: 130px; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: var(--radius); background: var(--panel); }
+.lcard__fact span, .lcard__fact small { color: var(--muted); font-size: 12px; }
+.lcard__fact b { font-size: 18px; }
+.lcard__fact b.is-bad { color: var(--danger); }
+.lcard__bar { display: block; height: 4px; border-radius: 4px; background: var(--border-soft); overflow: hidden; }
+.lcard__bar i { display: block; height: 100%; background: var(--accent); }
+.lcard__actions { display: flex; gap: 10px; }
+@media (max-width: 760px) { .lcard__actions > * { flex: 1; justify-content: center; } }
+
+/* Save: stays at the bottom of the window while there are changes. */
+/* With the small player up the page keeps 300px free at the bottom for it, and Save would float above all of that. On a
+   window wide enough for the two to sit side by side it goes to the bottom as usual. */
+@media (min-width: 1560px) { .app.has-mini .savebar { bottom: -284px; } }
+/* Something picked and not saved yet: a bar across the settings, always in sight. */
+.savebar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--panel-hover); box-shadow: var(--shadow-lg); animation: savebar-in var(--motion) both; }
+.savebar__text { flex: 1; min-width: 0; font-weight: 600; }
+@keyframes savebar-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

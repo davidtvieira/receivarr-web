@@ -1,0 +1,30 @@
+.shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px; align-items: start; }
+.shortcuts section { min-width: 0; }
+.shortcuts .is-wide { grid-column: 1 / -1; }
+@media (min-width: 621px) { .shortcuts .is-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } .shortcuts .is-wide h3 { grid-column: 1 / -1; } }
+.shortcuts h3 { margin: 14px 0 6px; }
+.shortcuts__row { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 4px 0; font-size: 13px; color: var(--text-dim); }
+.shortcuts__keys { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shortcuts__keys i { color: var(--muted); font-size: 11px; font-style: normal; }
+kbd { padding: 3px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg); color: var(--text); font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (max-width: 620px) { .shortcuts { grid-template-columns: 1fr; } }
+
+.aboutm { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 4px 0 14px; }
+.aboutm__name { font-size: 22px; font-weight: 700; }
+.aboutm__name b { color: var(--accent); }
+.aboutm__ver { margin-top: 2px; color: var(--muted); font-size: 13px; }
+.aboutm__tagline { margin: 0 0 6px; color: var(--text-dim); font-size: 13px; text-align: center; }
+.aboutm__sec { margin-top: 14px; }
+.aboutm__sec h3 { margin: 0 0 4px; }
+.aboutm__rows { margin: 0; border: 1px solid var(--border-soft); border-radius: 10px; padding: 0 12px; }
+.aboutm__row { display: flex; align-items: center; gap: 16px; padding: 9px 0; border-top: 1px solid var(--border-soft); font-size: 14px; }
+.aboutm__row:first-child { border-top: 0; }
+.aboutm__row dt { flex: none; width: 210px; color: var(--muted); }
+.aboutm__row dd { flex: 1; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text); }
+.aboutm__pill { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.aboutm__pill.is-ok { background: var(--accent-soft); color: var(--accent); }
+.aboutm__pill.is-bad { background: rgba(220,38,38,.12); color: var(--danger); }
+.aboutm__pill.is-off { background: var(--hover-tint); color: var(--text-dim); }
+@media (max-width: 480px) { .aboutm__row dt { width: 130px; } }
+.modal--bare > .modal__body:has(> .aboutm) { padding: 30px 18px 18px; }   /* About has no title bar: room above the logo, clear of the close button */
+.aboutm__legal { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; text-align: center; }

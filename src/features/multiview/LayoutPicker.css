@@ -1,0 +1,19 @@
+/* Multiview's buttons in the top bar (LayoutPicker.jsx): the layouts as one segmented control, then fullscreen, then a
+   divider before the Multiview toggle. */
+.mv__tools { display: flex; align-items: center; gap: 6px; }
+.mv__layouts { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 11px; background: var(--hover-tint); }
+.mv__layout { display: grid; place-items: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-dim); cursor: pointer; transition: background var(--motion), color var(--motion); }
+.mv__layout:hover { color: var(--text); background: var(--hover-tint); }
+.mv__layout.is-on { background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 3px rgba(11, 11, 13,.2); }
+.mv__tool { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--text-dim); cursor: pointer; transition: background var(--motion), color var(--motion); }
+.mv__tool:hover { background: var(--hover-tint); color: var(--text); }
+.mv__sep { align-self: stretch; width: 1px; margin: 6px 4px; background: var(--border); }
+@media (max-width: 760px) { .mv__layout { width: 28px; } .topbar:has(.mv__layouts) .topbar__title { display: none; } .mv__tools { gap: 2px; } }
+/* In and out from behind the Multiview toggle (to the right): the nearest first going out, last coming back. */
+@keyframes mvToolIn { from { opacity: 0; transform: translateX(calc(40px + var(--k) * 30px)) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mvToolOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(calc(40px + var(--k) * 30px)) scale(.6); } }
+.mv__tools.is-open :is(.mv__layout, .mv__tool, .mv__sep) { animation: mvToolIn var(--motion) both; animation-delay: calc(var(--k) * 35ms); }
+.mv__tools.is-closing :is(.mv__layout, .mv__tool, .mv__sep) { animation: mvToolOut var(--motion) both; animation-delay: calc((5 - var(--k)) * 12ms); pointer-events: none; }
+.mv__tools.is-open .mv__layouts { animation: mvToolIn var(--motion) both; --k: 2; }
+.mv__tools.is-closing .mv__layouts { animation: mvToolOut var(--motion) both; --k: 2; }
+@media (prefers-reduced-motion: reduce) { .mv__tools :is(.mv__layout, .mv__tool, .mv__sep, .mv__layouts) { animation: none !important; } }

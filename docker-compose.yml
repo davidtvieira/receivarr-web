@@ -1,0 +1,18 @@
+services:
+  web:
+    image: ghcr.io/davidtvieira/receivarr-web:latest
+    # build: .    # or build it from this folder
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DISPATCHARR_URL: http://192.168.1.10:9191
+      # COMPANION_URL: http://192.168.1.10:8998    # with the companion
+      # Every setting is in .env.example. For example:
+      # CAST_BASE_URL: http://192.168.1.10:8080    # for casting: this app's LAN address
+      # DEINTERLACE_SERVER: "true"                 # deinterlace here; needs the Intel GPU below
+      # DEINT_MAX: "4"                             # channels at once
+    # devices:
+    #   - /dev/dri/renderD128:/dev/dri/renderD128
+    # group_add:
+    #   - "104"                                    # the host's "render" group id

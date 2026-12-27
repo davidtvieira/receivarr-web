@@ -1,0 +1,320 @@
+.home { display: flex; flex-direction: column; gap: 36px; padding-bottom: 12px; }
+
+/* Top: the continue-watching card (left, wide) and My channels (right). */
+.home__top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; }
+@media (max-width: 1100px) { .home__top { grid-template-columns: 1fr; } }
+
+.hero { position: relative; display: flex; align-items: center; gap: 36px; min-height: 340px; padding: 40px 48px; overflow: hidden; border-radius: var(--radius-xl);
+  background: radial-gradient(circle at 18% 30%, rgba(var(--accent-rgb), .55), transparent 55%), linear-gradient(135deg, #0f172a, #1e293b 55%, #111827); color: #fbfbfc; }
+.hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.hero__kicker { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.hero__title { font-size: clamp(24px, 3vw, 38px); font-weight: 700; line-height: 1.15; }
+.hero__meta { font-size: 15px; opacity: .8; font-variant-numeric: tabular-nums; }
+.hero__bar { width: min(320px, 100%); height: 4px; margin: 4px 0 10px; border-radius: 2px; background: rgba(250, 250, 250,.25); overflow: hidden; }
+.hero__bar i { display: block; height: 100%; background: #fbfbfc; }
+@media (max-width: 700px) {
+  .hero { flex-direction: column; align-items: flex-start; gap: 20px; min-height: 0; padding: 24px; }
+}   /* no motion (the shared press shrink would also drop its centring) */   /* 12 tiles: two even rows */
+
+/* The hero content swaps when another channel is hovered: a quick crossfade. */
+.hero__inner { display: flex; align-items: center; gap: 36px; min-width: 0; animation: hero-swap var(--motion) both; }
+@keyframes hero-swap { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) { .hero__inner { flex-direction: column; align-items: flex-start; gap: 20px; } }
+
+/* Light theme: the continue-watching card in pale green rather than night blue, with dark text. */
+[data-theme="light"] .hero { background: radial-gradient(circle at 18% 30%, rgba(var(--accent-rgb), .35), transparent 60%), linear-gradient(135deg, #eef8f3, #dff1e8 55%, #e9eef5); color: var(--text); }
+[data-theme="light"] .hero__bar { background: rgba(17,19,24,.12); }
+[data-theme="light"] .hero__bar i { background: var(--accent); }
+
+/* With a programme picture: the box turns 16:9 and shows it; the logo sits on it as a chip. */
+/* Sized by the card's own width: the picture shrinks with it, and on a narrow card it goes above the text instead of
+   squeezing it. */
+.hero { container: hero / inline-size; }
+.hero__inner { width: 100%; }
+@container hero (max-width: 560px) {
+  .hero__inner { flex-direction: column; align-items: flex-start; gap: 18px; }
+}
+
+/* ---- Hero, modern: the programme picture fills the card, text on a dark fade at the left. Without a picture, a gradient
+   in the channel's colour with its logo large on the right. Shimmers while the picture loads. ---- */
+.hero { isolation: isolate; align-items: stretch; padding: 0; min-height: 340px; color: #fbfbfc;
+  background: radial-gradient(circle at 78% 30%, hsl(var(--tint, 160) 55% 32% / .9), transparent 62%), linear-gradient(135deg, #12171d, #0b0e12); }
+.hero > .hero__text { padding: 40px 48px; }
+.hero__inner { position: static; display: flex; flex-direction: row; align-items: flex-end; width: 100%; min-height: 340px; padding: 36px 44px; }
+.hero__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity var(--motion), transform 8s ease-out; }
+.hero__bg.is-ready { opacity: 1; transform: none; }
+.hero__bg.is-squeezed { object-fit: fill; }
+.hero.has-image .hero__inner::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(8,10,14,.94) 0%, rgba(8,10,14,.72) 38%, rgba(8,10,14,.15) 72%, transparent), linear-gradient(0deg, rgba(8,10,14,.55), transparent 45%); }
+.hero.has-image:not(.is-ready) { background: #141417; }
+.hero__mark { position: absolute; right: 7%; top: 50%; z-index: -1; display: grid; place-items: center; width: 34%; max-width: 300px; height: 60%; transform: translateY(-50%); }
+.hero__mark .logo { width: 100%; height: 100%; border-radius: 0; background: transparent; object-fit: contain; }
+.hero__mark .logo--fallback { font-size: 64px; font-weight: 800; color: rgba(250, 250, 250,.85); }
+.hero.has-image .hero__mark { display: none; }
+.hero__text { position: relative; z-index: 1; max-width: min(560px, 62%); gap: 10px; }
+.hero__chan { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(250, 250, 250,.9); }
+.hero__chanlogo { display: grid; place-items: center; width: 52px; height: 32px; padding: 4px 6px; border-radius: 8px; background: rgba(250, 250, 250,.12); backdrop-filter: blur(8px); }
+.hero__chanlogo .logo { width: 100%; height: 100%; border-radius: 0; background: transparent; object-fit: contain; }
+.hero__chanlogo .logo--fallback { font-size: 12px; font-weight: 700; color: #fbfbfc; }
+.hero__kicker { color: var(--accent); opacity: 1; margin-top: 6px; }
+.hero__title { font-size: clamp(26px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(11, 11, 13,.35); }
+.hero__time { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(250, 250, 250,.8); font-variant-numeric: tabular-nums; }
+.hero__time .hero__bar { flex: none; width: 140px; margin: 0; background: rgba(250, 250, 250,.25); }
+.hero__time .hero__bar i { background: var(--accent); }
+[data-theme="light"] .hero { color: #fbfbfc; background: radial-gradient(circle at 78% 30%, hsl(var(--tint, 160) 60% 45% / .9), transparent 62%), linear-gradient(135deg, #1d2a2a, #121a1f); }
+[data-theme="light"] .hero__bar { background: rgba(250, 250, 250,.25); }
+@container hero (max-width: 560px) {
+  .hero__inner { padding: 22px; min-height: 280px; }
+  .hero__text { max-width: 100%; }
+  .hero__mark { right: 6%; top: 18%; width: 40%; height: 30%; transform: none; opacity: .5; }
+  .hero__time .hero__bar { width: 80px; }
+}
+@media (max-width: 700px) { .hero__inner { flex-direction: row; } .hero { min-height: 280px; } }
+@container hero (max-width: 560px) {
+  .hero.has-image .hero__inner::before { background: linear-gradient(0deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.75) 45%, rgba(8,10,14,.2) 80%, transparent); }
+}
+@container hero (max-width: 560px) {
+  .hero__inner { min-height: 340px; }
+  .hero.has-image .hero__inner::before { background: linear-gradient(0deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.82) 38%, rgba(8,10,14,.25) 68%, transparent 88%); }
+}
+/* The picture keeps its real 16:9 shape: full height, against the right edge, its left edge fading into the dark
+   background behind the text (it is never stretched to the card's wider shape). */
+.hero__bg { inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: 16 / 9; max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #0b0b0d 35%); mask-image: linear-gradient(90deg, transparent, #0b0b0d 35%); }
+.hero.has-image { background: var(--panel); }
+.hero.has-image .hero__inner::before { background: linear-gradient(90deg, rgba(31,31,35,.9) 0%, rgba(31,31,35,.6) 35%, transparent 65%), linear-gradient(0deg, rgba(31,31,35,.5), transparent 45%); }
+@container hero (max-width: 560px) {
+  .hero__bg { inset: 0 auto auto 50%; width: auto; height: 62%; transform: translateX(-50%); -webkit-mask-image: linear-gradient(0deg, transparent, #0b0b0d 40%); mask-image: linear-gradient(0deg, transparent, #0b0b0d 40%); }
+  .hero__bg.is-ready { transform: translateX(-50%); }
+  .hero.has-image .hero__inner::before { background: linear-gradient(0deg, rgba(8,10,14,.95) 0%, rgba(8,10,14,.7) 40%, transparent 70%); }
+}
+@container hero (max-width: 560px) {
+  .hero__bg, .hero__bg.is-ready { inset: 0 0 auto 0; width: 100%; height: auto; transform: none; }
+  .hero__inner { min-height: 0; padding-top: calc(56.25cqw - 36px); }
+  .hero.has-image .hero__inner::before { background: linear-gradient(0deg, rgba(8,10,14,1) 0%, rgba(8,10,14,.9) calc(100% - 56.25cqw + 30px), transparent calc(100% - 20cqw)); }
+}
+.hero__bg, .hero__bg.is-ready { transition: opacity var(--motion); }
+@container hero (min-width: 561px) { .hero__bg, .hero__bg.is-ready { transform: none; } }
+/* Light theme: a pale card (tinted by the channel colour), dark text, the picture fading into it. */
+[data-theme="light"] .hero { color: var(--text); background: radial-gradient(circle at 78% 30%, hsl(var(--tint, 160) 60% 85% / .9), transparent 62%), var(--panel); }
+[data-theme="light"] .hero.has-image { background: var(--panel); }
+[data-theme="light"] .hero.has-image .hero__inner::before { background: linear-gradient(90deg, rgba(251,251,252,.95) 0%, rgba(251,251,252,.7) 35%, transparent 65%), linear-gradient(0deg, rgba(251,251,252,.5), transparent 45%); }
+[data-theme="light"] .hero.has-image:not(.is-ready) { background: #141417; }
+[data-theme="light"] .hero__chan { color: var(--text); }
+[data-theme="light"] .hero__chanlogo { background: rgba(17,19,24,.08); }
+[data-theme="light"] .hero__title { text-shadow: none; }
+[data-theme="light"] .hero__time { color: var(--text-dim); }
+[data-theme="light"] .hero__time .hero__bar { background: rgba(17,19,24,.12); }
+[data-theme="light"] .hero__mark .logo--fallback { color: rgba(17,19,24,.6); }
+@container hero (max-width: 560px) {
+  [data-theme="light"] .hero.has-image .hero__inner::before { background: linear-gradient(0deg, var(--panel) 0%, rgba(251,251,252,.92) calc(100% - 56.25cqw + 30px), transparent calc(100% - 20cqw)); }
+}
+
+/* Debug mode: the personal ranking behind On now / Starting soon. */
+.rankdbg { padding: 16px 18px; border: 1px dashed var(--border); border-radius: var(--radius-lg); font-size: 13px; }
+.rankdbg__h { margin-bottom: 12px; font-size: 15px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.rankdbg__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.rankdbg h3 { margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+.rankdbg h3 small, .rankdbg li small { font-weight: 400; color: var(--muted); }
+.rankdbg ol { margin: 0; padding-left: 20px; }
+.rankdbg li { padding: 3px 0; }
+.rankdbg li b { float: right; font-variant-numeric: tabular-nums; }
+.rankdbg li.is-top { color: var(--accent); }
+.rankdbg li small { display: block; }
+.rankdbg li { position: relative; padding-right: 48px; }
+.rankdbg li b { position: absolute; right: 0; top: 3px; float: none; }
+/* Long programme titles: one line, then an ellipsis (the full title is the tooltip); the channel name one line. */
+.hero__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.hero__chan { max-width: 100%; min-width: 0; }
+.hero__chan { overflow: hidden; white-space: nowrap; }
+.hero[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hero__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 56ch; margin: 4px 0 0;
+  font-size: 14px; line-height: 1.55; color: rgba(250, 250, 250,.82); text-shadow: 0 1px 8px rgba(11, 11, 13,.35); }   /* the programme description, at most three lines */
+[data-theme="light"] .hero:not(.has-image) .hero__desc { color: var(--text-dim); text-shadow: none; }
+.hero__desc { color: inherit; opacity: .85; }   /* the hero text colour (white on dark, dark on light), a little softer */
+[data-theme="light"] .hero__desc { text-shadow: none; }
+.hero__desc { display: block; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }   /* one line, the rest cut with … */
+.hero__title { font-size: clamp(22px, 2.4vw, 32px); }   /* smaller than before (was up to 44 px) */
+.hero__chanlogo, [data-theme="light"] .hero__chanlogo { padding: 0; background: none; backdrop-filter: none; border-radius: 0; }   /* the logo alone, no box */
+.hero__text { min-width: 0; max-width: 100%; } .hero__desc { max-width: min(56ch, 100%); overflow: hidden; }   /* the one-line description ends in … on narrow screens too */
+@container hero (min-width: 561px) { .hero.has-image .hero__text { max-width: 50%; } }   /* beside a picture: title and description stop before it (…) */
+
+/* The big card is clickable: it opens the channel of the programme it shows. */
+/* The "?" on the big card (HomeHelp.jsx) and its dialog */
+.hero { position: relative; }
+.hero__help { position: absolute; z-index: 3; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 80%, transparent); color: var(--text-dim); cursor: pointer; backdrop-filter: blur(6px); }
+.hero__help:hover { color: var(--accent); }
+/* Favourite categories picker (CategoryPicker.jsx) */
+.catpick { display: flex; flex-direction: column; gap: 12px; }
+.catpick__lead { margin: 0; color: var(--text-dim); font-size: 14px; }
+.catpick__search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--muted); }
+.catpick__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 14px; }
+.catpick__list { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--bg); }
+.catpick__row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.catpick__row:last-child { border-bottom: 0; }
+.catpick__row:hover { background: var(--hover-tint); }
+.catpick__row svg { flex: none; color: var(--muted); }
+.catpick__row.is-on svg { color: var(--fav); }
+.catpick__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catpick__row small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.catpick__none { margin: 0; padding: 14px; color: var(--muted); font-size: 14px; }
+.catpick__order { display: flex; flex-direction: column; gap: 4px; }
+.catpick__item { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border-soft); cursor: grab; font-size: 14px; }
+.catpick__item:active { cursor: grabbing; }
+.catpick__pos { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; }
+.catpick__mv { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-dim); cursor: pointer; }
+.catpick__mv:hover:not(:disabled) { background: var(--hover-tint); color: var(--text); }
+.catpick__mv:disabled { opacity: .3; cursor: default; }
+.catpick__list { max-height: 34vh; }
+.catpick__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.catpick__item { transition: box-shadow var(--motion), border-color var(--motion), background var(--motion); }
+.catpick__item.is-dragging { border: 2px dashed var(--accent); background: var(--accent-soft); box-shadow: 0 6px 18px rgba(11, 11, 13, .14); }
+.catpick__item.is-dragging .catpick__name { color: var(--accent); font-weight: 700; }
+.modal:has(.catpick) .modal__head h2 { font-size: 20px; font-weight: 700; }   /* the Home help and category picker: a bigger title */
+/* The "?" looks and behaves like the "i" on programme cards: a round theme-colour button that shows on hover. */
+.hero__help { top: 10px; right: 10px; width: 30px; height: 30px; background: var(--pill-bg); color: var(--pill-fg); backdrop-filter: none; opacity: 0; transition: opacity var(--motion); }
+.hero:hover .hero__help, .hero__help:focus-visible { opacity: 1; }
+.hero__help:hover { color: var(--pill-fg); }
+@media (hover: none) { .hero__help { opacity: 1; } }   /* tiles inside the My channels card: the page colour, for contrast with the card */
+
+/* The ? beside a row title (RowHelp.jsx) */
+.rail__help { display: grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; padding: 0; line-height: 1; align-self: flex-end; margin-bottom: 3px; border: 0; background: none; color: var(--muted); opacity: .7; cursor: pointer; }
+.rail__help:hover, .rail__help:focus-visible { color: var(--accent); opacity: 1; }
+
+/* ---- Stage hero (2026-12-16): the big card fills the top of the page edge to edge, about two thirds of the screen high;
+   the picture covers it, fading into the page at the left and the bottom, the text sits at the bottom left with Watch and
+   More info, and the first row below rises over the faded bottom. Overrides the card styles above. ---- */
+.home__top { display: block; margin: -4px -28px 0; }
+.home__rows { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 36px; margin-top: -110px; }
+.home__top .hero { min-height: 0; height: clamp(420px, 68vh, 760px); border-radius: 0; background: var(--bg); }
+.home__top .hero.has-image, [data-theme="light"] .home__top .hero.has-image { background: var(--bg); }
+.home__top .hero__inner { height: 100%; min-height: 0; align-items: flex-end; padding: 0 48px 150px; }
+.home__top .hero__bg, .home__top .hero__bg.is-ready { inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: 16 / 9; max-width: none; transform: none; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #0b0b0d 35%), linear-gradient(0deg, transparent, #0b0b0d 40%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #0b0b0d 35%), linear-gradient(0deg, transparent, #0b0b0d 40%); mask-composite: intersect; }   /* its real 16:9 shape at the right, fading in from the left and the bottom */
+.home__top .hero.has-image .hero__inner::before {
+  background: linear-gradient(90deg, rgb(from var(--bg) r g b / .92) 0%, rgb(from var(--bg) r g b / .55) 35%, transparent 65%),
+              linear-gradient(0deg, var(--bg) 0%, rgb(from var(--bg) r g b / .7) 22%, transparent 55%); }
+.home__top .hero__text { max-width: min(640px, 55%); }
+.home__top .hero__title { font-size: clamp(28px, 3.6vw, 52px); }
+.home__top .hero__desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; max-width: 60ch; }
+.hero__play { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.hero__play { border: 0; background: #fbfbfc; color: #111318; }
+.hero__play:hover { background: #e5e7eb; }
+.home__top .hero__inner:hover .hero__title { text-decoration: none; }
+.home__top .hero__help { top: 16px; right: 28px; }
+[data-theme="light"] .home__top .hero.has-image { color: #fbfbfc; }
+[data-theme="light"] .home__top .hero.has-image .hero__inner::before {
+  background: linear-gradient(90deg, rgba(17,19,24,.8) 0%, rgba(17,19,24,.45) 35%, transparent 65%),
+              linear-gradient(0deg, var(--bg) 0%, rgb(from var(--bg) r g b / .6) 18%, rgba(17,19,24,.35) 40%, transparent 65%); }
+[data-theme="light"] .home__top .hero.has-image .hero__chan, [data-theme="light"] .home__top .hero.has-image .hero__time { color: rgba(250, 250, 250,.85); }
+[data-theme="light"] .home__top .hero.has-image .hero__title { text-shadow: 0 2px 18px rgba(11, 11, 13,.35); }
+@container hero (max-width: 560px) {
+  .home__top .hero__inner { padding: 0 20px 120px; }
+  .home__top .hero__text { max-width: 100%; }
+  .home__top .hero.has-image .hero__inner::before { background: linear-gradient(0deg, var(--bg) 0%, rgb(from var(--bg) r g b / .85) 35%, transparent 75%); }
+}
+@media (max-width: 700px) {
+  .home__top { margin: -4px -14px 0; }
+  .home__top .hero { height: clamp(380px, 62vh, 560px); }
+  .home__rows { margin-top: -80px; }
+}
+
+/* Wide screens: the hero stays at the top. In a very low window (a phone on its side) only the rows scroll, in their own
+   area that rises over the hero's faded bottom; in any other nothing does (the end of this file). Phones keep one
+   scrolling page. */
+@media (min-width: 701px) {
+  .app__scroll.is-home { overflow: hidden; scrollbar-gutter: auto; display: flex; flex-direction: column; padding-bottom: 0; }
+  .app__scroll.is-home > .page { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }   /* as the Guide's fixed page */
+  .app__scroll.is-home .home { flex: 1; min-height: 0; gap: 0; padding-bottom: 0; width: 100%; }
+  .app__scroll.is-home .home__top, .app__scroll.is-home .home__rows { align-self: stretch; }   /* full width: the hero has no width of its own (a size container) and would collapse */
+  .home__top { flex: none; }
+  .home__top .hero { height: clamp(380px, 58vh, 680px); }
+  /* No scrollbar, as in the guide: it would start halfway down the page. */
+  .home__rows::-webkit-scrollbar { display: none; }
+  .home__rows { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: -110px -28px 0; padding: 24px 28px 24px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #0b0b0d 40px); mask-image: linear-gradient(180deg, transparent 0, #0b0b0d 40px); }
+  .app.has-mini .app__scroll.is-home:not(.is-fixed) { padding-bottom: 0; }   /* the rows make the room for the mini player themselves; the page itself must not shrink */
+  .app.has-mini .home__rows { padding-bottom: 300px; }
+}
+/* The hero picture always keeps its real proportions: a normal picture fills its 16:9 box cropped (cover), never
+   stretched; the stills iptv-epg.org squeezes into 840x1040 (ProgImage marks them is-squeezed) are stretched back to 16:9. */
+.home__top .hero__bg.is-squeezed, .home__top .hero__bg.is-ready.is-squeezed { object-fit: fill; }
+@container hero (max-width: 560px) {
+  .home__top .hero__bg, .home__top .hero__bg.is-ready { inset: 0 0 auto 0; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* ---- TV-style home, as on the Android TV app: the hero is no panel but part of the page. Its picture sits at the right
+   in 16:9 and fades into the page background (left and bottom); the text stands on the page at the left, the first row
+   rising into the fade. ---- */
+.home__top .hero, .home__top .hero.has-image, [data-theme="light"] .home__top .hero, [data-theme="light"] .home__top .hero.has-image {
+  border-radius: 0; border: 0; box-shadow: none; background: transparent; min-height: 380px; color: var(--text); }
+.home__top .hero.has-image:not(.is-ready) { background: #141417; }
+.home__top .hero.has-image .hero__inner::before, [data-theme="light"] .home__top .hero.has-image .hero__inner::before {
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 30%, color-mix(in srgb, var(--bg) 35%, transparent) 55%, transparent 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 45%); }
+.home__top .hero__inner { min-height: 380px; padding: 24px 24px 130px; }   /* text lines up with the row titles */
+.home__top .hero__chan, [data-theme="light"] .home__top .hero__chan { color: var(--text); font-weight: 700; font-size: 15px; }
+.home__top .hero__chanlogo, [data-theme="light"] .home__top .hero__chanlogo { background: transparent; backdrop-filter: none; padding: 0; }   /* the logo alone, no box */
+.home__top .hero__chanlogo .logo--fallback { color: var(--text); }
+.home__top .hero__title { color: var(--text); text-shadow: none; font-size: clamp(28px, 3.4vw, 46px); }
+.home__top .hero__time, [data-theme="light"] .home__top .hero__time { color: var(--text-dim); }
+.home__top .hero__time .hero__bar { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.home__top .hero__desc { color: var(--text-dim); opacity: 1; min-height: 3.1em; flex: none; }   /* two lines kept, so nothing moves with its length */
+.home__top .hero__time { min-height: 22px; }
+.home__top .hero__play, [data-theme="light"] .home__top .hero__play { background: var(--text); color: var(--bg); }
+.home__top .hero__mark .logo--fallback { color: color-mix(in srgb, var(--text) 70%, transparent); }
+.home .rail__title { font-weight: 700; }
+/* Light theme: the hero stands on the light page, so its text is dark, with or without a picture. */
+[data-theme="light"] .home__top .hero.has-image,
+[data-theme="light"] .home__top .hero.has-image .hero__title { color: var(--text); text-shadow: none; }
+[data-theme="light"] .home__top .hero.has-image .hero__chan { color: var(--text); }
+[data-theme="light"] .home__top .hero.has-image .hero__time,
+[data-theme="light"] .home__top .hero.has-image .hero__desc { color: var(--text-dim); text-shadow: none; }
+[data-theme="light"] .home__top .hero.has-image .hero__play { background: var(--text); color: var(--bg); }
+/* The hero's channel logo: whole, at its own shape (no box, no rounded corners clipping it). */
+.home__top .hero__chanlogo, [data-theme="light"] .home__top .hero__chanlogo { width: auto; height: 34px; padding: 0; border-radius: 0; overflow: visible; background: transparent; }
+.home__top .hero__chanlogo .logo { width: auto; max-width: 96px; height: 100%; object-fit: contain; border-radius: 0; box-shadow: none; filter: none; }
+/* The hero's channel line: nothing clipped (it trimmed the logo's edge). */
+.home__top .hero__chan { overflow: visible; }
+
+/* Home fills the screen to the top, as on the Android TV app: the top bar floats over the hero (no title, just its
+   buttons) and the hero runs up under it. */
+.app__body:has(> .app__scroll.is-home) { position: relative; }
+.app__body:has(> .app__scroll.is-home) > .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: transparent; border: 0; box-shadow: none; pointer-events: none; }
+.app__body:has(> .app__scroll.is-home) > .topbar > * { pointer-events: auto; }
+.app__body:has(> .app__scroll.is-home) > .topbar .topbar__title { visibility: hidden; }
+.app__body:has(> .app__scroll.is-home) { display: flex; flex-direction: column; }
+.app__scroll.is-home { padding-top: 0; }
+.app__scroll.is-home .home__top { margin: 0 -28px; }
+.app__scroll.is-home .home__top .hero__inner { padding-left: 28px; padding-right: 28px; }   /* text in line with the row titles */
+
+/* Over the hero picture the top bar has no background, so its buttons get their own: a disc in the
+   page's colours, readable on any picture. */
+.app__body:has(> .app__scroll.is-home) > .topbar .btn--icon {
+  border-radius: 50%; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--text); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.app__body:has(> .app__scroll.is-home) > .topbar .btn--icon:hover,
+.app__body:has(> .app__scroll.is-home) > .topbar .btn--icon:focus-visible { background: var(--surface); color: var(--text); }
+.app__body:has(> .app__scroll.is-home) > .topbar .topbar__sep { background: var(--border); }
+
+/* Nothing scrolls: both rows show whole and the hero has the height they leave. In a low window the cards get smaller
+   (--card), so there is still room for the hero's text. Debug mode has more under the rows, and scrolls. */
+@media (min-width: 701px) and (min-height: 561px) {
+  .home:not(:has(.rankdbg)) {
+    --card: max(170px, (100dvh - 500px) / 2 * 16 / 9);
+    .home__top { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+    .home__top .hero, .home__top .hero.has-image { flex: 1; height: auto; min-height: 0; }
+    .home__top .hero__inner { min-height: 0; }
+    .home__rows { flex: none; overflow: visible; gap: 28px; padding: 24px 28px 20px; -webkit-mask-image: none; mask-image: none; }
+    .rail__row > .pcard { width: min(var(--card), calc((100cqi - 16px * (var(--pn) - 1)) / var(--pn))); }
+  }
+  .app.has-mini .home:not(:has(.rankdbg)) .home__rows { padding-bottom: 20px; }
+}
+@media (min-width: 701px) and (min-height: 561px) and (max-height: 760px) {
+  .home:not(:has(.rankdbg)) .home__top .hero__desc { display: none; }
+}
+/* On the big card's own colours, so it is solid. */
+.hero .btn { margin-top: 10px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.hero .btn:hover { background: color-mix(in srgb, var(--accent) 26%, var(--surface)); }

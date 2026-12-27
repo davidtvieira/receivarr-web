@@ -1,0 +1,33 @@
+{
+  "name": "receivarr-web",
+  "private": true,
+  "version": "0.1.0-beta",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint --ext .js,.jsx src vite.config.js",
+    "prebuild": "node scripts/gen-remote-hover.cjs",
+    "test": "node --test test/*.test.mjs",
+    "start": "node server/server.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/roboto": "^5.3.0",
+    "hls.js": "^1.7.4",
+    "mpegts.js": "^1.8.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "vite": "^5.4.11"
+  },
+  "license": "MIT",
+  "dispatcharr": "0.35.x"
+}

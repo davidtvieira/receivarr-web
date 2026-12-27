@@ -1,0 +1,16 @@
+{
+  "root": true,
+  "parserOptions": { "ecmaVersion": 2022, "sourceType": "module", "ecmaFeatures": { "jsx": true } },
+  "env": { "browser": true, "es2022": true, "node": true },
+  "globals": { "__BUILD__": "readonly", "__VERSION__": "readonly", "cast": "readonly", "chrome": "readonly" },
+  "plugins": ["react", "react-hooks"],
+  "rules": {
+    "no-undef": "error",
+    "no-unused-vars": ["warn", { "args": "none", "varsIgnorePattern": "^_", "caughtErrors": "none" }],
+    "react/jsx-no-undef": "error",
+    "react/jsx-uses-vars": "error",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "off"
+  },
+  "overrides": [{ "files": ["*.cjs"], "parserOptions": { "sourceType": "script" } }]
+}

@@ -1,0 +1,41 @@
+/* The rail keeps its narrow place in the layout; the panel inside grows over the page. */
+.nav { flex: none; position: relative; width: 76px; z-index: 40; }
+.nav__panel { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; gap: 8px; width: 76px; padding: 18px 12px; overflow: hidden;
+  background: var(--bg); transition: width var(--motion), box-shadow var(--motion), background var(--motion); }
+.nav__panel:hover, .nav__panel:has(:focus-visible), .is-remote .nav__panel:focus-within { width: 260px; background: var(--surface); box-shadow: var(--shadow-lg); }
+.nav__brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; white-space: nowrap; }
+.nav__brand svg { flex: none; }
+.nav__name { font-size: 18px; font-weight: 700; color: var(--text); }
+.nav__debug { flex: none; align-self: flex-start; margin-left: 4px; padding: 1px 4px; border-radius: 4px; background: #dc2626; color: #fbfbfc; font-size: 9px; font-weight: 800; letter-spacing: .06em; }
+
+.nav__items { display: flex; flex-direction: column; gap: 6px; margin: auto 0; }
+.nav__foot { display: flex; flex-direction: column; gap: 6px; }
+.nav__item { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 48px; padding: 0 15px; border: 0; border-radius: 999px; background: none;
+  color: var(--text-dim); font-size: 15px; font-weight: 500; text-align: left; white-space: nowrap; }
+.nav__item:hover { background: var(--hover-tint); color: var(--text); }
+.nav__item.is-on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav__icon { position: relative; flex: none; display: grid; place-items: center; width: 22px; }
+.nav__label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity var(--motion); }
+.nav__panel:hover .nav__label, .nav__panel:has(:focus-visible) .nav__label, .is-remote .nav__panel:focus-within .nav__label { opacity: 1; }
+.nav__name { opacity: 0; transition: opacity var(--motion); }
+.nav__panel:hover .nav__name, .nav__panel:has(:focus-visible) .nav__name, .is-remote .nav__panel:focus-within .nav__name { opacity: 1; }
+/* A red dot on an item's icon while something is going on there (Recordings: a recording running now) */
+.nav__live { position: absolute; top: -3px; right: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--bg); animation: nav-live 1.6s ease-in-out infinite; }
+.nav__live.is-warn { background: var(--warning); animation: none; }
+@keyframes nav-live { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .nav__live { animation: none; } }
+
+.topbar__phone { display: none; }
+
+/* Phones: a tab bar along the bottom. */
+@media (max-width: 760px) {
+  .nav { width: auto; }
+  .nav__panel, .nav__panel:hover, .nav__panel:has(:focus-visible) { position: static; width: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--surface); box-shadow: none; border-top: 1px solid var(--border-soft); }
+  .nav__brand, .nav__foot, .nav__panel > .nav__debug { display: none; }
+  .nav__items { flex-direction: row; justify-content: space-around; gap: 0; margin: 0; }
+  .nav__item { flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 48px; padding: 6px 0; border-radius: 12px; font-size: 11px; }
+  .nav__item.is-on { background: none; }
+  .nav__label { opacity: 1; max-width: 100%; }
+  .topbar__phone { display: flex; gap: 2px; }
+}

@@ -1,0 +1,51 @@
+.recs { display: flex; flex-direction: column; gap: 28px; }
+.recs__h { margin-bottom: 12px; font-size: 20px; font-weight: 600; }
+.recs__list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--panel); overflow: hidden; }
+.rec { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px; }
+.rec + .rec { border-top: 1px solid var(--border-soft); }
+.rec__logo { flex: none; display: grid; place-items: center; width: 56px; height: 40px; color: var(--muted); }
+.rec__logo .logo { width: 100%; height: 100%; border-radius: 0; background: transparent; object-fit: contain; }
+.rec__logo .logo--fallback { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface); color: var(--text-dim); font-size: 13px; font-weight: 700; }
+.rec__text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rec__title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec__meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rec__meta b { font-weight: 600; color: var(--text-dim); }
+.rec__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; animation: rec-pulse 1.6s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: .35; } }
+.rec__bar { height: 3px; margin-top: 3px; max-width: 420px; border-radius: 2px; background: var(--surface); overflow: hidden; }
+.rec__bar i { display: block; height: 100%; background: #e5484d; }
+.rec__actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.recs__video { display: block; width: 100%; max-height: 70vh; border-radius: var(--radius); background: #0b0b0d; }
+.recs__prep { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; aspect-ratio: 16 / 9; padding: 16px; border-radius: var(--radius); background: #0b0b0d; color: #ddd; text-align: center; font-size: 14px; }
+@media (max-width: 600px) {
+  .rec { flex-wrap: wrap; padding: 10px 12px; }
+  .rec__logo { width: 44px; }
+  .rec__text { flex-basis: calc(100% - 60px); }
+  .rec__actions { width: 100%; justify-content: flex-end; }
+}
+.rec__meta { display: block; }
+.rec__meta > * { vertical-align: middle; }
+.rec__meta > * + * { margin-left: 6px; }
+
+
+.recs__storage { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.recs__storage-label { font-weight: 600; }
+.recs__storage-bar { width: 220px; height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.recs__storage-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.recs__storage.is-full .recs__storage-bar i { background: var(--danger, #e5484d); }
+.recs__storage.is-nearly .recs__storage-bar i { background: var(--warning); }
+.recs__storage-full { color: var(--danger, #e5484d); }
+
+/* Each recording a card of its own, with its status above the title (as on the Android TV app). */
+.recs__list { display: flex; flex-direction: column; gap: 8px; border: 0; background: none; overflow: visible; }
+.rec, .rec + .rec { border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface); padding: 14px 16px; }
+.rec__logo { width: 96px; height: 60px; border-radius: var(--radius); background: var(--hover-tint); padding: 8px; box-sizing: border-box; }
+.rec__pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 999px; background: var(--hover-tint); color: var(--text-dim); font-size: 12px; font-weight: 700; }
+.rec__pill.is-recording { background: var(--danger); color: #fbfbfc; }
+.rec__pill.is-recording .rec__dot { background: #fbfbfc; }
+.rec__pill.is-interrupted { color: #d97706; }
+.rec__pill.is-failed { color: var(--danger); }
+@media (max-width: 600px) { .rec__logo { width: 56px; height: 40px; padding: 4px; } .rec__text { flex-basis: calc(100% - 72px); } }
+
+.conflict__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.recs__ended { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px; }

@@ -1,0 +1,22 @@
+.acct__left.is-ok { color: #3ba882; }
+.acct__left.is-warn { color: var(--warning); }
+.acct__left.is-bad { color: var(--danger); }
+
+.acct__list { margin: 0; }
+.acct__row { display: flex; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border-soft); font-size: 14px; }
+.acct__row:first-child { border-top: 0; }
+.acct__row dt { flex: none; display: flex; align-items: center; gap: 10px; width: 160px; color: var(--muted); }
+.acct__row { align-items: center; }
+.acct__row dd { flex: 1; min-width: 0; margin: 0; color: var(--text); }
+.acct__left { margin-left: 8px; font-size: 12px; font-weight: 600; }
+.acct__warn { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: color-mix(in srgb, var(--warning) 16%, transparent); }
+.acct__warn > svg { flex: none; align-self: flex-start; color: var(--warning); }
+.acct__warn > div { flex: 1 1 240px; }
+.acct__warn p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 480px) { .acct__row dt { width: 140px; } }
+/* Recording at once: a red dot while one runs, and a note that recordings don't count against the viewer's streams */
+.acct__rec { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--danger); vertical-align: 1px; animation: acct-rec 1.6s ease-in-out infinite; }
+@keyframes acct-rec { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .acct__rec { animation: none; } }
+
+.who__role { align-self: flex-start; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: var(--hover-tint); font-size: 12px; font-weight: 700; }

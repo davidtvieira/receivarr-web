@@ -1,0 +1,26 @@
+.about-wrap { container-type: inline-size; flex: none; }
+.about { display: flex; gap: 16px; height: 212px; padding: 14px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); }
+/* The picture takes the card's whole height. */
+.about__art { flex: 0 1 auto; height: 100%; aspect-ratio: 16 / 9; max-width: 36%; overflow: hidden; border-radius: var(--radius); background: var(--panel); }
+.about__img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--motion); }
+.about__img.is-ready { opacity: 1; }
+.about__img.is-squeezed { object-fit: fill; }
+.about__main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.about__main > * { flex: none; }
+.about__main .pm__chan { height: 32px; }
+.about__actions { display: flex; margin-left: auto; }
+.about__actions .btn { min-height: 32px; padding-top: 0; padding-bottom: 0; }
+.about__actions .pm__menu { top: calc(100% + 6px); bottom: auto; }   /* opens downwards: the button is at the card's top */
+.about__title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about__main .pm__when, .about__main .pm__tags { margin: 0; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.about__main .pm__item, .about__main .pm__len, .about__main .pm__tag { flex: none; }
+/* The summary: one line; when cut, the line is the way to the whole of it. */
+.about__main > .about__text { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; }
+.about__text:not(:disabled) { cursor: pointer; }
+.about__text span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about__text b { flex: none; color: var(--accent); font-size: 12px; }
+.about__text:not(:disabled):hover b { text-decoration: underline; }
+.about__whole { margin: 0; color: var(--text); font-size: 14px; line-height: 1.65; white-space: pre-line; }
+/* A narrow column has no room for the picture beside the text. */
+@container (max-width: 620px) { .about__art { display: none; } }
+@container (max-width: 460px) { .about__main .pm__len { display: none; } }

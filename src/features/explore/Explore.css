@@ -1,0 +1,4 @@
+.explore { display: flex; flex-direction: column; gap: 24px; padding-bottom: 40px; }
+.explore__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.explore__head p { margin: 0; }
+.explore__fav { display: inline-flex; margin-left: 8px; color: var(--fav); }
