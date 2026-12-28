@@ -1,7 +1,7 @@
 // What the provider says about an Xtream Codes login inside a playlist link (.../get.php?username=&password=): how many
 // streams at once and until when, which channels keep an archive (catch-up), and its timezone. Any other playlist
 // can't be asked. The questions go to player_api.php, beside the link.
-import { USER_AGENT } from '../config.mjs';
+import { outside, textOf } from '../outside.mjs';
 
 const FIELDS = ['max_connections', 'active_cons', 'exp_date', 'status'];   // never the provider's password or addresses
 
@@ -15,9 +15,9 @@ export function xtreamOf(src) {
 async function ask(x, action) {
   const api = new URL('player_api.php', x.link);
   api.search = new URLSearchParams({ username: x.username, password: x.password, ...(action ? { action } : {}) }).toString();
-  const r = await fetch(api, { signal: AbortSignal.timeout(action ? 30000 : 5000), headers: USER_AGENT ? { 'user-agent': USER_AGENT } : {} });
-  if (!r.ok) throw new Error(`player_api.php answered ${r.status}`);
-  return r.json();
+  const r = await outside(api, { signal: AbortSignal.timeout(action ? 30000 : 5000) });
+  if (!r.ok) { r.body.destroy(); throw new Error(`player_api.php answered ${r.status}`); }
+  return JSON.parse(await textOf(r.body, 50e6));
 }
 
 /** `load()` per playlist, kept for `ttl`; when the provider does not answer, what was known stays. */

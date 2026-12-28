@@ -20,7 +20,7 @@ import { applyAnimations } from './lib/prefs.js';
 import { startI18n, savedLang } from './lib/i18n.js';
 
 import { applySource, config, loadConfig } from './lib/config.js';
-import { loadCred } from './lib/dispatcharr/session.js';
+import { loadCred, sealSaved } from './lib/dispatcharr/session.js';
 
 import { supportsVersion } from './lib/version.js';
 import { notifyWarn } from './lib/notify.js';
@@ -30,7 +30,9 @@ import './styles/remote-hover.css';   // generated (scripts/gen-remote-hover.cjs
 // version is only warned about, as in the Android apps. Dispatcharr not answering (no version) is left to the app's own errors.
 const checkVersion = () => fetch('/about.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 
-Promise.all([loadConfig(), checkVersion()]).then(([, about]) => {
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));   // here, not in index.html: no inline script may run
+
+Promise.all([loadConfig(), checkVersion(), sealSaved()]).then(([, about]) => {
   applySource(loadCred());   // signed in with a playlist: what that cannot do is off
   startI18n(savedLang());   // this browser's pick, else its own language; Portuguese translates the interface text as it appears (English needs nothing)
   if (config.debug) { document.title += ' - debug'; installDebugLog(); }   // DEBUG in .env: the tab says so; log errors and requests

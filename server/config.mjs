@@ -21,12 +21,16 @@ export const DISPATCHARR = new URL(env('DISPATCHARR_URL', 'http://127.0.0.1:9191
 export const COMPANION = process.env.COMPANION_URL ? new URL(process.env.COMPANION_URL) : null;
 /** The built web app. */
 export const WEB_DIR = path.resolve(env('WEB_DIR', path.join(HERE, '..', 'dist')));
-/** Recordings being converted for a browser. Nothing else is written. */
+/** The key that opens the browsers' passes (pass.mjs), and recordings being converted for a browser. Nothing else is written. */
 export const DATA_DIR = path.resolve(env('DATA_DIR', path.join(os.tmpdir(), 'receivarr-web')));
 /** The Dispatcharr releases this build is made for. */
 export const SUPPORTED_DISPATCHARR = JSON.parse(readFileSync(path.join(HERE, '..', 'package.json'), 'utf8')).dispatcharr || '';
 /** Sent to Dispatcharr on proxied requests; empty: the browser's own. */
 export const USER_AGENT = env('USER_AGENT', '');
+/** Simple mode: may a viewer's playlist, guide or channels be on this machine's own network? */
+export const PRIVATE_SOURCES = bool('PRIVATE_SOURCES', false);
+/** Other sites that may show this app inside a page of theirs, such as a home dashboard: addresses, separated by spaces. */
+export const FRAME_ANCESTORS = env('FRAME_ANCESTORS', '').replace(/[;,\r\n]/g, ' ').trim();
 export const LOG = bool('LOG_REQUESTS', true);
 export const DEBUG = bool('DEBUG', false);
 /** Seconds the browser keeps channel logos (Dispatcharr says "never cache"). */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
-import { cancelPin, setPin, submitPin, useParental } from '../../lib/parental.js';
+import { cancelPin, pinWait, setPin, submitPin, useParental } from '../../lib/parental.js';
 import { notify } from '../../lib/notify.js';
 import './Parental.css';
 
@@ -20,17 +20,20 @@ export default function PinDialog() {
 }
 function Ask({ channel }) {
   const [pin, setValue] = useState('');
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState('');
+  const waiting = () => { const s = pinWait(); return s && `Try again in ${s} s`; };
   const change = (v) => {
-    setWrong(false);
+    setWrong('');
     setValue(v);
-    if (v.length === 4 && !submitPin(v)) { setWrong(true); setValue(''); }
+    if (v.length < 4) return;
+    const wait = waiting();   // before this try
+    if (!submitPin(v)) { setWrong(wait || 'Wrong PIN'); setValue(''); }
   };
   return (
     <Modal title={channel ? `${channel.name} is locked` : 'Enter the PIN'} onClose={cancelPin}>
       <form className="pin" onSubmit={(e) => e.preventDefault()}>
         <PinInput label="Enter the PIN" value={pin} onChange={change} />
-        {wrong && <p className="pin__error">Wrong PIN</p>}
+        {wrong && <p className="pin__error">{wrong}</p>}
       </form>
     </Modal>
   );

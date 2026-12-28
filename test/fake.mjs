@@ -20,8 +20,14 @@ export const changed = new Map();
 export function dispatcharr(req, res) {
   const url = new URL(req.url, 'http://x');
   const send = (body, code = 200) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
-  // The user bia has another password in Dispatcharr than the XC one ('secret').
-  if (url.pathname === '/player_api.php') return send({ user_info: { auth: url.searchParams.get('password') === 'secret' ? 1 : 0 } });
+  // The users bia and gil have another password in Dispatcharr than the XC one ('secret').
+  if (url.pathname === '/player_api.php') {
+    const user = url.searchParams.get('username'), password = url.searchParams.get('password');
+    if (password !== 'secret') return send({ error: 'Unauthorized' }, 401);
+    if (url.searchParams.getAll('action').at(-1) === 'get_live_streams') return send((user === 'rui' ? [2] : [1, 2]).map((id) => ({ stream_id: id })));   // rui may not watch 1
+    return send({ user_info: { auth: 1, username: user, password }, server_info: {} });
+  }
+  if (url.pathname === '/api/drawing') { res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end('<svg/>'); }
   if (url.pathname === '/live/ana/secret/1.ts') return res.end('TS');
   if (url.pathname === '/api/core/version/') return send({ version: '0.35.2' });
   if (url.pathname === '/test/password') { changed.set(url.searchParams.get('u'), url.searchParams.get('p')); return send({}); }
@@ -31,7 +37,7 @@ export function dispatcharr(req, res) {
     if (logins.busy) { res.setHeader('retry-after', '1'); return send({}, 429); }
     let body = '';
     req.on('data', (c) => { body += c; });
-    return req.on('end', () => (JSON.parse(body).password === (changed.get(JSON.parse(body).username) ?? (JSON.parse(body).username === 'bia' ? 'another' : 'secret')) ? send({ access: 'a', refresh: 'r' }) : send({}, 401)));
+    return req.on('end', () => (JSON.parse(body).password === (changed.get(JSON.parse(body).username) ?? (JSON.parse(body).username === 'bia' || JSON.parse(body).username === 'gil' ? 'another' : 'secret')) ? send({ access: 'a', refresh: 'r' }) : send({}, 401)));
   }
   if (url.pathname === '/api/accounts/users/me/') return send({ user_level: 1, stream_limit: 2, custom_properties: { dvr_access: 'manage' } });
   if (url.pathname === '/api/channels/recordings/') return send(RECORDINGS);

@@ -14,10 +14,12 @@ export async function companionJson(path, { wait = 8000, ...opts } = {}) {
   }
 }
 
-/** Passes a request on to the companion. `token`: the companion session that stands for this browser's one. */
-export function toCompanion(req, res, token, done) {
+/** Passes a request on to the companion. `token`: the companion session that stands for this browser's one. `body`: sent
+ *  instead of the request's own, which was read already. */
+export function toCompanion(req, res, { token, done, body } = {}) {
   const url = new URL(req.url, 'http://x');
   const headers = { ...req.headers, host: COMPANION.host };
+  if (body !== undefined) { delete headers['transfer-encoding']; headers['content-length'] = Buffer.byteLength(body); }
   if (token !== undefined) {
     if (headers.authorization) headers.authorization = 'Bearer ' + token;
     if (url.searchParams.has('t')) url.searchParams.set('t', token);
@@ -35,5 +37,5 @@ export function toCompanion(req, res, token, done) {
     res.end('{"error":"The companion server isn’t answering"}');
   });
   res.on('close', () => up.destroy());
-  req.pipe(up);
+  if (body !== undefined) up.end(body); else req.pipe(up);
 }

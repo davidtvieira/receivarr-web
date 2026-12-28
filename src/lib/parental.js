@@ -35,9 +35,21 @@ export function ask(channel = null) {
   return new Promise((resolve) => { request = { channel, resolve }; changed(); });
 }
 const answer = (ok) => { const r = request; request = null; changed(); r?.resolve(ok); };
-/** True, closing the prompt, when [pin] is right. */
+// Wrong PINs in a row, kept so that opening the page again doesn't start over. From the fifth on, each one makes the next wait: 30 s,
+// then twice as long every time, up to 15 min.
+const FREE = 5, WAIT_MS = 30e3, MOST_MS = 15 * 60e3;
+/** Seconds until another PIN may be tried; 0 = now. */
+export function pinWait() {
+  const { n, at } = LS.get('pinTries', { n: 0, at: 0 });
+  if (n < FREE) return 0;
+  const wait = Math.min(WAIT_MS * 2 ** (n - FREE), MOST_MS);
+  return Math.ceil(Math.max(0, Math.min(wait, at + wait - Date.now())) / 1000);
+}
+/** True, closing the prompt, when [pin] is right (never while there is a wait). */
 export function submitPin(pin) {
-  if (hash(pin) !== snapshot().pin) return false;
+  if (pinWait()) return false;
+  if (hash(pin) !== snapshot().pin) { LS.set('pinTries', { n: LS.get('pinTries', { n: 0 }).n + 1, at: Date.now() }); return false; }
+  LS.del('pinTries');
   answer(true);
   return true;
 }

@@ -1,10 +1,11 @@
 // An HLS channel as one MPEG-TS stream, repackaged with ffmpeg (no re-encoding), for the app, which plays MPEG-TS.
 import { spawn } from 'node:child_process';
-import { FFMPEG, LOG, USER_AGENT } from '../config.mjs';
+import { FFMPEG, LOG } from '../config.mjs';
+import { relayedHere } from './relay.mjs';
 
 export function remux(req, res, url) {
-  const args = ['-hide_banner', '-loglevel', 'error', '-fflags', '+genpts+discardcorrupt', '-user_agent', USER_AGENT || 'Mozilla/5.0',
-    '-i', url, '-map', '0:v:0?', '-map', '0:a:0?', '-c', 'copy', '-f', 'mpegts', '-flush_packets', '1', 'pipe:1'];
+  const args = ['-hide_banner', '-loglevel', 'error', '-fflags', '+genpts+discardcorrupt', '-protocol_whitelist', 'http,tcp,crypto',
+    '-i', relayedHere(req, url), '-map', '0:v:0?', '-map', '0:a:0?', '-c', 'copy', '-f', 'mpegts', '-flush_packets', '1', 'pipe:1'];
   const ff = spawn(FFMPEG, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   let err = '';
   ff.stderr.on('data', (d) => { err = (err + d).slice(-300); });

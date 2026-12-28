@@ -1,6 +1,6 @@
 // Small IndexedDB cache: per user, the channel list and the guide (key-value, store "meta").
 // Older installs also have an unused "epg" store from when the guide was fetched channel by channel; it is left alone.
-const open = new Promise((res, rej) => {
+const open = globalThis.indexedDB && new Promise((res, rej) => {
   const r = indexedDB.open('receivarr', 1);
   r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('meta')) r.result.createObjectStore('meta'); };
   r.onsuccess = () => res(r.result);

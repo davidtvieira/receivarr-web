@@ -13,8 +13,8 @@ import './Recordings.css';
 
 const day = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 const mins = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`; };
-const STATUS = { recording: 'Recording', scheduled: 'Scheduled', completed: 'Recorded', stopped: 'Stopped', interrupted: 'Interrupted', failed: 'Failed' };
-const STATUS_PT = { recording: 'A gravar', scheduled: 'Agendada', completed: 'Gravada', stopped: 'Parada', interrupted: 'Interrompida', failed: 'Falhou' };   // here, not in i18n.pt.js: one recording, where the section titles are plural
+const STATUS = { recording: 'Recording', scheduled: 'Scheduled', completed: 'Recorded', stopped: 'Stopped', interrupted: 'Interrupted', failed: 'Failed', unknown: 'Unknown' };
+const STATUS_PT = { recording: 'A gravar', scheduled: 'Agendada', completed: 'Gravada', stopped: 'Parada', interrupted: 'Interrompida', failed: 'Falhou', unknown: 'Desconhecida' };   // here, not in i18n.pt.js: one recording, where the section titles are plural
 
 // Dispatcharr's recordings: recording now, scheduled, and finished ones (play in the page or download).
 // New recordings are made from a programme's details in the guide, search or Home (the Record button).
