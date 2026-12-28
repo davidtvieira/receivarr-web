@@ -312,10 +312,12 @@ npm run test:e2e                                      # after a build
 | Workflow | When | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | Pull requests | To `dev`: lint and the unit tests. To `main`: the page build, the browser tests and the Docker build too |
-| `.github/workflows/dev.yml` | Code pushed to `dev` | Publishes the image `:dev` |
+| `.github/workflows/dev.yml` | Code pushed to `dev` | Publishes the image as `:dev` and with its number, and replaces the **dev** pre-release, which says which one it is. `0.1.1-dev.4` is the fourth commit, on the way to 0.1.1 |
 | `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. It was tested in the pull request. **People who update get it** |
 
 Changes to only `.md` files or `docs/` publish nothing.
+
+> The dev pre-release has a git **tag** called `dev`, the same name as the branch. Write `origin/dev` to start a branch, or Git may take the tag.
 
 ### Which tests run where
 
@@ -348,7 +350,7 @@ fix: bug on opening webpage on firefox
 refactor: tailscale module
 ```
 
-Lowercase, short and plain. One kind of change per commit.
+Lowercase, short and plain. One kind of change per commit. Pull request titles are written the same way: GitHub uses the title as the message of the merge.
 
 ## The other repositories
 
