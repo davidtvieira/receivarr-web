@@ -3,6 +3,7 @@ import Button from '../../components/ui/Button.jsx';
 import { LogIn, LogoMark } from '../../components/ui/Icons.jsx';
 import { config } from '../../lib/config.js';
 import { playlistCred, serverCred, xcLogin } from '../../lib/dispatcharr/session.js';
+import { plainHttp } from '../../lib/plainHttp.js';
 import './Login.css';
 
 // A small button whose note shows on hover, or on focus (a tap).
@@ -28,7 +29,7 @@ export default function Login({ onLogin }) {
       const cred = m3u ? playlistCred(String(f.get('m3u')), String(f.get('xmltv')))
         : mode === 'login' ? serverCred(String(f.get('server')), String(f.get('username')), String(f.get('password')))
         : { u: f.get('username'), p: f.get('password') };
-      onLogin(await xcLogin(cred.u, cred.p));
+      onLogin(await xcLogin(cred));
     }
     catch (err) { setError(err.message); setBusy(false); }
   }
@@ -74,7 +75,8 @@ export default function Login({ onLogin }) {
         </>)}
         <p className="login__error" role="alert">{error}</p>
         <Button type="submit" variant="action" loading={busy} icon={<LogIn size={16} />}>{playlists ? 'Add playlist' : 'Sign in'}</Button>
-        <p className="login__note">{m3u ? 'The playlist address stays in this browser and is only sent to this server.' : 'Your details stay in this browser and are only sent to this server.'}</p>
+        {plainHttp(location) && <p className="login__note login__http" role="note">This page uses http, so others on this network could read your password.</p>}
+        <p className="login__note">Your details are only sent to this server, and this browser keeps them in a form only the server can read.</p>
         <p className="login__alpha" role="note">Receivarr does not provide any channels, streams or content, and does not support piracy. It only plays the sources you connect it to. Use it only with sources you have the right to watch: you are responsible for what you add and watch.</p>
       </form>
     </div>

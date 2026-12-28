@@ -1,10 +1,12 @@
 // The web server playing from an M3U playlist: no Dispatcharr, no companion.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { listen } from './fake.mjs';
 
 let provider, web, base;
@@ -27,6 +29,9 @@ ${base}/s/three.ts
     else if (req.url.startsWith('/timeshift/')) res.end('PAST ' + req.url);
     else if (req.url.startsWith('/player_api.php?')) res.end(JSON.stringify({ user_info: { max_connections: '2', active_cons: '1', exp_date: '1900000000', status: 'Active', password: 'secret' }, server_info: { timezone: 'Europe/Paris' } }));
     else if (req.url === '/guide.xml') res.end('<tv><programme channel="one.pt"/></tv>');
+    else if (req.url === '/page.m3u') res.end(`#EXTM3U url-tvg="${base}/page.html"\n#EXTINF:-1 tvg-logo="${base}/page.html",Page\n${base}/s/one.ts\n#EXTINF:-1,File\nfile:///etc/hls.m3u8\n`);
+    else if (req.url === '/page.html') { res.setHeader('content-type', 'text/html'); res.end('<script>1</script>'); }
+    else if (req.url === '/bomb.m3u') res.end(gzipSync(Buffer.alloc(60e6)));
     else if (req.url === '/one.png') { res.setHeader('content-type', 'image/png'); res.end('PNG'); }
     else if (req.url === '/s/one.ts') { res.setHeader('content-type', 'video/mp2t'); res.end('TS-ONE'); }
     else if (req.url === '/s/two.m3u8') { res.setHeader('content-type', 'application/vnd.apple.mpegurl'); res.end('#EXTM3U\n#EXTINF:4,\nseg1.ts\n#EXT-X-ENDLIST\n'); }
@@ -38,7 +43,7 @@ ${base}/s/three.ts
   fs.writeFileSync(path.join(dir, 'index.html'), '<title>web</title>');
   Object.assign(process.env, {
     COMPANION_URL: 'http://127.0.0.1:1',
-    WEB_DIR: dir, DATA_DIR: dir, LOG_REQUESTS: 'false',
+    WEB_DIR: dir, DATA_DIR: path.join(dir, 'data'), LOG_REQUESTS: 'false', PRIVATE_SOURCES: 'true',   // the provider is on this machine
   });
   web = await listen((await import('../server/app.mjs')).handler);
 });
@@ -90,6 +95,7 @@ test('plays a channel, and its logo, through this address', async () => {
   const logo = await get(rows[0].stream_icon);
   assert.equal(await logo.text(), 'PNG');
   assert.match(logo.headers.get('cache-control'), /max-age/);
+  assert.match(logo.headers.get('content-security-policy'), /sandbox/);
 });
 
 test('an HLS channel has its segments sent through this server, and only those', async () => {
@@ -131,4 +137,58 @@ test('catch-up: the channels the provider archives, played on its own clock', as
   assert.equal((await get(`/timeshift/cy/nope/60/2026-07-01:10-30/${row.stream_id}.ts`)).status, 401);
   const plain = await (await api('get_live_streams')).json();
   assert.equal(plain[0].tv_archive, 0);
+});
+
+test('nothing from outside runs as this app\'s, and no file of this machine is a channel', async () => {
+  const pass = pack(base + '/page.m3u');
+  const rows = await (await api('get_live_streams', 'ana', pass)).json();
+  assert.deepEqual(rows.map((r) => r.name), ['Page']);
+  const logo = await get(rows[0].stream_icon);
+  assert.equal(logo.headers.get('content-type'), 'application/octet-stream');
+  assert.equal(logo.headers.get('x-content-type-options'), 'nosniff');
+  const page = await get('/xmltv.php?username=ana&password=' + encodeURIComponent(pass));
+  assert.equal(page.status, 502);   // a web page is no guide
+  assert.doesNotMatch(await page.text(), /script/);
+  const guide = await get('/xmltv.php?username=ana&password=' + encodeURIComponent(OPEN()));
+  assert.match(guide.headers.get('content-type'), /^text\/plain/);
+  assert.equal(guide.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('a small file that unpacks to a huge one is given up on', async () => {
+  const j = await (await api('', 'ana', pack(base + '/bomb.m3u'))).json();
+  assert.match(j.error, /too large/);
+});
+
+test('the browser gets addresses with a pass, never the playlist\'s own', async () => {
+  const { p } = await (await fetch(web.url + '/seal', { method: 'POST', body: JSON.stringify({ p: OPEN() }) })).json();
+  assert.match(p, /^s1\./);
+  for (const given of [p, OPEN()]) {
+    const [row] = await (await api('get_live_streams', 'ana', given)).json();
+    assert.match(row.stream_icon, /\?k=s1\./);
+    assert.equal(await (await get(row.stream_icon)).text(), 'PNG');
+    assert.equal(await (await get(`/live/ana/${p}/${row.stream_id}.ts`)).text(), 'TS-ONE');
+  }
+});
+
+test('a channel keeps its number when the playlist changes order, also one that shares its short number', async () => {
+  const { parsePlaylist } = await import('../server/m3u/playlist.mjs');
+  const first = new Map();   // two addresses with the same short number
+  let pair;
+  for (let i = 0; !pair; i++) {
+    const url = `http://tv.example.com/${i}.ts`, n = createHash('sha1').update(url).digest('hex').slice(0, 7);
+    if (first.has(n)) pair = [first.get(n), url]; else first.set(n, url);
+  }
+  const ids = (urls) => Object.fromEntries(parsePlaylist('#EXTM3U\n' + urls.map((u) => `#EXTINF:-1,A\n${u}`).join('\n')).channels.map((c) => [c.url, c.id]));
+  assert.deepEqual(ids(pair), ids([...pair].reverse()));
+  assert.equal(new Set(Object.values(ids(pair))).size, 2);
+  assert.equal(parsePlaylist(`#EXTM3U\n#EXTINF:-1,A\n${pair[0]}\n#EXTINF:-1,B\n${pair[0]}`).channels.length, 2);
+});
+
+test('a playlist has a limited number of sessions, the oldest going first', async () => {
+  const p = pack(base + '/list.m3u', base + '/guide.xml');
+  const ask = async () => (await (await fetch(web.url + '/session', { method: 'POST', body: JSON.stringify({ u: 'ana', p }) })).json()).token;
+  const tokens = [];
+  for (let i = 0; i < 21; i++) tokens.push(await ask());
+  const open = async (t) => (await fetch(web.url + '/recordings', { headers: { authorization: 'Bearer ' + t } })).status !== 401;
+  assert.deepEqual([await open(tokens[0]), await open(tokens[1]), await open(tokens[20])], [false, true, true]);
 });

@@ -1,6 +1,7 @@
 // Playing from an M3U playlist instead of Dispatcharr (the sign-in screen's other mode): this server answers the Xtream API the app already speaks
 // (player_api.php, xmltv.php, /live/...) from the playlist and its guide, and passes the streams on. Nothing else is needed.
 import { PLAYLISTS, XTREAM } from '../config.mjs';
+import { seal } from '../pass.mjs';
 import { json } from '../respond.mjs';
 import { track } from '../streams.mjs';
 import { account, archives, providerId, timeshiftAddress } from './account.mjs';
@@ -40,7 +41,7 @@ async function playerApi(req, res, url) {
     const kept = await archives(src);   // catch-up: only an Xtream Codes provider says
     const days = (c) => kept.get(providerId(c.url)) || 0;
     // The logo address carries the playlist too: the browser asks for images without the sign-in.
-    const key = url.searchParams.get('password');
+    const key = req.pass || seal(url.searchParams.get('password'));
     return json(res, 200, channels.map((c) => ({
       num: c.num, name: c.name, stream_type: 'live', stream_id: c.id, stream_icon: c.logo ? `/m3u/logo/${c.id}?k=${encodeURIComponent(key)}` : '',
       epg_channel_id: c.tvgId, category_id: gid.get(c.group), tv_archive: days(c) ? 1 : 0, tv_archive_duration: days(c),
@@ -53,8 +54,10 @@ async function playerApi(req, res, url) {
 async function xmltv(req, res, url) {
   const src = srcOf(url.searchParams.get('password'));
   if (!src) return json(res, 401, {});
-  res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'no-store' });
-  res.end(await guide(src));
+  const text = await guide(src);
+  // Not as XML: opened by itself, a browser would run what somebody else put in it as if it were this app's.
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' });
+  res.end(text);
 }
 
 async function live(req, res, url) {
@@ -98,7 +101,7 @@ export function m3uRoute(req, res) {
   const url = new URL(req.url, 'http://x');
   const path = url.pathname;
   const run = (work) => work.catch((e) => { console.error(`${req.method} ${path}: ${e.message}`); if (!res.headersSent) json(res, 502, { error: e.message }); else res.destroy(); });
-  if (path === '/m3u/relay') {
+  if (path === '/m3u/relay' || path.startsWith('/m3u/relay/')) {
     const target = PLAYLISTS && relayTarget(url.search);
     if (!target) return json(res, 403, {}), true;
     return run(relay(req, res, target)), true;

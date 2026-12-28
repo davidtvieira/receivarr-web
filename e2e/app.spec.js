@@ -22,6 +22,43 @@ test('a wrong password is refused, the right one signs in', async ({ page }) => 
   await opened(page);
 });
 
+test('no password stays in the browser, and nothing the page needs is blocked', async ({ page }) => {
+  const blocked = [];
+  page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text()); });
+  await signIn(page);
+  await opened(page);
+  const kept = () => page.evaluate(async () => {
+    const db = await new Promise((ok) => { const r = indexedDB.open('receivarr', 1); r.onsuccess = () => ok(r.result); });
+    const all = await new Promise((ok) => { const r = db.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => ok(r.result); });
+    return JSON.stringify([{ ...localStorage }, all]);
+  });
+  expect(await kept()).not.toContain('secret');
+  expect(await page.evaluate(() => JSON.parse(localStorage.cred).p)).toMatch(/^s1\./);
+  await page.reload();
+  await opened(page);
+  // The video player's worker asks for the stream.
+  const stream = page.waitForRequest((r) => /\/live\/ana\/s1\.[\w-]+\/\d+\.ts/.test(r.url()));
+  await go(page, 'Home');
+  await page.getByText('Cup Derby').first().click();
+  await page.getByRole('button', { name: /^(Watch|Watch now|Play)/ }).first().click({ timeout: 3000 }).catch(() => {});
+  await stream;
+  // As an older version left it.
+  await page.evaluate(() => { localStorage.cred = JSON.stringify({ u: 'ana', p: 'secret' }); });
+  await page.reload();
+  await opened(page);
+  expect(await kept()).not.toContain('secret');
+  expect(blocked).toEqual([]);
+});
+
+test('Try again with a password that still differs says so', async ({ page }) => {
+  await signIn(page, 'secret', 'gil');
+  await opened(page);
+  await page.getByRole('dialog', { name: 'Some features are off' }).getByRole('button', { name: 'OK' }).click();
+  await go(page, 'gil');
+  await page.getByRole('note').filter({ hasText: 'Your Dispatcharr password is different' }).getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('The passwords don’t match')).toBeVisible();
+});
+
 test('an XC password that is not the Dispatcharr one signs in, with a warning that stays on the account page', async ({ page }) => {
   let asked = 0;
   page.on('request', (r) => { if (new URL(r.url()).pathname === '/session') asked++; });
@@ -44,8 +81,6 @@ test('an XC password that is not the Dispatcharr one signs in, with a warning th
   // Changed in Dispatcharr while the page stays open: Try again is enough, and a busy Dispatcharr is said at once.
   await go(page, 'bia');
   const note = page.getByRole('note').filter({ hasText: 'Your Dispatcharr password is different' });
-  await note.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText('The passwords don’t match')).toBeVisible();
   const fake = (path) => page.request.get(BACK + path);
   await fake('/test/busy?on=1');
   await note.getByRole('button', { name: 'Try again' }).click();

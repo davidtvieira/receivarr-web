@@ -37,7 +37,8 @@ It runs in one of three ways, decided by the **server's settings**, not by the v
 |---|---|
 | **Programme** (`prog`, `p`) | One entry in the guide. `s` and `e` are its start and end, in milliseconds |
 | **Channel** (`c`) | A live channel. `num` is its number, `gid` its group, `epgId` its id in the guide |
-| **`cred`** | The signed-in login, `{ u, p }`. For a playlist, `p` is `m3u:` and the encoded address |
+| **`cred`** | The signed-in login in the browser, `{ u, p, sealed }`. `p` is a **pass**, not the password. For a playlist also `playlist` and `host` |
+| **Pass** | The password encrypted with a key only this server has. It starts with `s1.` (`server/pass.mjs`) |
 | **Xtream Codes (XC)** | The provider protocol: `player_api.php`, `xmltv.php`, `/live/…`, `/timeshift/…`. Dispatcharr speaks it too |
 | **XC password / normal password** | A Dispatcharr user's password for players, and for its own website and API. Only the first signs in |
 | **Catch-up / timeshift / replay** | Watching something already broadcast, from the provider's archive |
@@ -69,7 +70,7 @@ flowchart LR
 - **Things a browser can't do:** read a playlist from another site, repackage HLS, convert recordings to MP4, and free a stream slot immediately.
 - **Privacy.** The browser never contacts a provider or a picture site.
 
-It has **no web framework and no database**. It writes nothing except temporary copies of recordings. Settings live in the browser, or in the companion.
+It has **no web framework and no database**. It writes nothing except the key for passes and temporary copies of recordings. Settings live in the browser, or in the companion.
 
 ### Why plain JavaScript
 
@@ -95,6 +96,9 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 | `server/app.mjs` | Decides which part answers which address. **Start here** |
 | `server/config.mjs`, `env.mjs` | Every setting, read once |
 | `server/session.mjs` | Signing in, and what each viewer may do |
+| `server/pass.mjs` | The pass a browser keeps instead of the password |
+| `server/attempts.mjs` | Wrong passwords, counted |
+| `server/outside.mjs` | Reading addresses that a viewer or a playlist names, never the home network |
 | `server/dispatcharr.mjs` | Calls to Dispatcharr's API, tokens, refused passwords |
 | `server/proxy.mjs` | Passes Dispatcharr's addresses on |
 | `server/streams.mjs` | Which streams are open, and closing them |
@@ -103,7 +107,7 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 | `server/m3u/` | Simple mode |
 | `server/companion.mjs` | Talks to the companion |
 | `server/streaminfo.mjs` | Dispatcharr's details about a running stream |
-| `server/static.mjs`, `respond.mjs` | The built page, JSON answers |
+| `server/static.mjs`, `respond.mjs` | The built page and what it may load, JSON answers |
 
 ### Addresses
 
@@ -111,6 +115,7 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 |---|---|
 | `/config.json` | What this server offers. The page reads it first |
 | `/about.json` | Dispatcharr's version and the supported one |
+| `POST /seal` | Gives the pass for a password. Doesn't say if it is right |
 | `POST /session` | Signs in. Gives a token, access to recordings and account details |
 | `/player_api.php`, `/xmltv.php`, `/live/…`, `/timeshift/…`, `/api/…` | Passed on to Dispatcharr, or answered from the playlist in Simple mode |
 | `/tc/live/…`, `/tc/timeshift/…` | The same video, deinterlaced here |
@@ -125,6 +130,10 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 
 The page sends the login once per page load. The server signs in to Dispatcharr and answers with a token that lasts 12 hours, in memory. A restart ends the sessions, and the page signs in again by itself.
 
+**The browser never keeps the password.** On sign-in it sends it once to `/seal`, keeps the pass, and uses the pass wherever the password would go. `app.mjs` opens it before any other code reads the address, so the rest of the server only sees real passwords. The key is in `DATA_DIR/key` and survives a restart. Dispatcharr repeats the password in its account answer, so `proxy.mjs` takes it out. Never send the browser an answer with the password in it.
+
+- The XC password is checked first. A wrong one never reaches Dispatcharr's own login, which has only 3 tries a minute for everybody. One that Dispatcharr refuses is asked about at most twice a minute.
+- After 20 wrong passwords from one address, or 10 for one name, in 5 minutes, unknown logins get 429 for a while. A login that was right before still works, because behind a proxy everyone has the same address.
 - `check: true` is sent only when the viewer signs in, or presses **Refresh** or **Try again**. Without it, a password that was refused before is **not** asked about again.
 - `mismatch: true` means that the XC password is right but Dispatcharr's own login refuses it. The viewer gets in, without recordings and account details, and sees a warning.
 - `retry: true` means that Dispatcharr was limiting logins or didn't answer. The page may ask again later.
@@ -140,13 +149,21 @@ Interlaced channels (1080i) look choppy in a browser. There are two answers:
 - **In the browser** (`DeinterlaceCanvas.jsx`): the viewer turns it on in the player.
 - **On the server** (`DEINTERLACE_SERVER=true`): ffmpeg on an Intel GPU, with one process per channel, shared by its viewers. There is no CPU fallback, because it would overload a small server. When the GPU can't be used, the browser does it.
 
+  ffmpeg asks Dispatcharr as the viewer who started it. Anyone who joins must have the channel in their own list (`mayWatch`). If not, the answer is 503, and the player asks Dispatcharr directly.
+
 ### Recordings
 
 Dispatcharr saves MKV files, which browsers can't always play. On the first Play the server converts the recording to MP4 once, keeps it while someone watches, and then deletes it. With a companion, the list, limits and storage come from there.
 
 ### Simple mode
 
-`server/m3u/` answers the same addresses as Dispatcharr, from a playlist. **The page doesn't know the difference**, so features don't have to be written twice. HLS channels are repackaged with ffmpeg without converting. Addresses in playlists are signed, so the server can't be used to fetch just anything. Even so, whoever can sign in can make it read a web address. That is why the README says to keep it on a private network.
+`server/m3u/` answers the same addresses as Dispatcharr, from a playlist. **The page doesn't know the difference**, so features don't have to be written twice. HLS channels are repackaged with ffmpeg without converting. Whoever can open the page can make the server read a web address, so:
+
+- Everything goes through `outside.mjs`. It refuses private addresses, also behind a public name or a redirect, unless `PRIVATE_SOURCES` is set. **Never use `fetch` for an address from a viewer or a playlist.**
+- ffmpeg gets such addresses only through this server's own `/m3u/relay`, for the same reason. Those are signed, so nobody can write one.
+- What comes back is never served as a page: only video, sound, pictures and plain text.
+- Playlists are limited to 50 MB, guides to 200 MB, unpacked.
+- Only `http` and `https` channels are read from a playlist.
 
 ## The page
 
@@ -219,7 +236,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Deinterlacing** | In the browser or on the server | `hooks/useDeinterlace.js`, `server/transcode.mjs` |
 | **Recordings** | Now, scheduled, from a time, every episode, play, download | `features/recordings`, `hooks/useRecordings.js` |
 | **Clash warnings** | Before a recording starts with no free stream | `features/recordings/useRecordingConflict.js` |
-| **Parental lock** | A PIN and locked channels, in this browser | `features/parental`, `lib/parental.js` |
+| **Parental lock** | A PIN and locked channels, in this browser. After 5 wrong PINs each try waits longer | `features/parental`, `lib/parental.js` |
 | **Account** | Name, role, subscriptions, streams, Dispatcharr's IP | `features/account` |
 | **Settings** | The Android apps' groups, with one Discard / Save bar | `features/settings` |
 | **Synced settings** | With the companion only | `lib/profile.js`, `lib/profileDiff.js` |
@@ -291,9 +308,9 @@ npm run test:e2e                                      # after a build
 
 | Workflow | When | What it does |
 |---|---|---|
-| `.github/workflows/ci.yml` | Pull requests | Lint, tests, build, browser tests, Docker build |
-| `.github/workflows/dev.yml` | Code pushed to `dev` | Publishes the image `:dev` |
-| `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. **People who update get it** |
+| `.github/workflows/ci.yml` | Pull requests | Build, browser tests, Docker build, and lint and tests if they didn't pass on `dev` for the same commit |
+| `.github/workflows/dev.yml` | Code pushed to `dev` | Lint and tests, then publishes the image `:dev` |
+| `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. It was tested in the pull request. **People who update get it** |
 
 Changes to only `.md` files or `docs/` publish nothing.
 
@@ -311,7 +328,7 @@ Changes to only `.md` files or `docs/` publish nothing.
 - Adding English text without its Portuguese.
 - Making a page reload log in to Dispatcharr again.
 - Logging a request's full address.
-- Loading anything from another site. The only exception is Google's Cast script, and only where casting is possible.
+- Loading anything from another site. The only exception is Google's Cast script, and only where casting is possible. `static.mjs` tells the browser to block the rest, and inline scripts too, so something new has to be allowed there.
 - Using features that need HTTPS (casting, installing, keeping the screen awake) without a path for plain `http`.
 - Assuming the companion is there.
 
