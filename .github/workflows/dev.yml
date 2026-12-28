@@ -1,6 +1,6 @@
 name: Dev
-# Every push of code to dev (tested in its pull request, see ci.yml): the image as ":dev", in place of the last one. No tag, no release,
-# and "latest" stays on the last release.
+# Every push of code to dev (tested in its pull request, see ci.yml): the image as ":dev", in place of the last one,
+# and with its number, such as ":0.1.1-dev.4". The "dev" pre-release says which one it is. "latest" stays on the last release.
 on:
   push:
     branches: [dev]
@@ -18,7 +18,7 @@ jobs:
   image:
     if: github.ref == 'refs/heads/dev'
     permissions:
-      contents: read
+      contents: write # the dev page
       packages: write # the image
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,4 +46,12 @@ jobs:
           context: .
           push: true
           tags: |
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
             ghcr.io/${{ github.repository }}:dev
+      - name: Dev page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete dev --yes --cleanup-tag || true # none yet, the first time
+          gh release create dev --target "$GITHUB_SHA" --prerelease --title "Receivarr Web $VERSION" \
+            --notes "Built from dev at ${GITHUB_SHA::7}, for testing: it can break. Image: \`ghcr.io/${{ github.repository }}:$VERSION\`, or \`:dev\` for the newest one."
