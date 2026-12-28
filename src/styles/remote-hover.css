@@ -114,8 +114,6 @@
 /* src/features/settings/Pages.css */
 .is-remote .chip:focus-within { background: var(--hover-tint); color: var(--text); }
 
-/* src/features/shortcuts/ShortcutsModal.css */
-
 /* src/features/watch/Watch.css */
 .is-remote .mini__name:focus-within b { text-decoration: underline; }
 .is-remote .mini__resize:focus-within { opacity: 1; }

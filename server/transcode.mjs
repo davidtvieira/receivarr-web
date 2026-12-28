@@ -8,9 +8,11 @@
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { DEINTERLACE_SERVER, DEINT_MAX, DISPATCHARR, FFMPEG, GPU_DEVICE, LOG } from './config.mjs';
-import { validLogin } from './dispatcharr.mjs';
+import { createHash } from 'node:crypto';
+import { mayWatch, validLogin } from './dispatcharr.mjs';
 import { catchupAddress, streamAddress } from './m3u/index.mjs';
 import { isPlaylistLogin, sourceOf } from './m3u/playlist.mjs';
+import { relayedHere } from './m3u/relay.mjs';
 import { track } from './streams.mjs';
 
 const UA = 'receivarr-web';
@@ -22,6 +24,7 @@ const VIDEO_PID = 0x100;   // ffmpeg's first stream (the video, mapped first)
 
 const jobs = new Map();   // key (the stream path without the account) -> job
 export const activeCount = () => jobs.size;
+export const stopAll = () => { for (const j of [...jobs.values()]) j.end('stopping'); };
 export const viewerCount = () => [...jobs.values()].reduce((n, j) => n + j.clients.size, 0);
 
 // The GPU can be used when its device opens (the container must have /dev/dri passed through).
@@ -32,7 +35,11 @@ export function gpuUsable() {
 const refusal = () => (!gpuUsable() ? `The server's GPU (${GPU_DEVICE}) is not available` : jobs.size >= DEINT_MAX ? `Too many server-converted channels (${DEINT_MAX} at a time)` : '');
 
 // '/live/<user>/<pass>/123.ts' -> 'live/123.ts'; '/timeshift/<user>/<pass>/60/<start>/123.ts' -> 'timeshift/60/<start>/123.ts'
-const keyOf = (inner) => inner.replace(/^\/(live|timeshift)\/[^/]+\/[^/]+\//, '$1/');
+// A playlist's channel numbers are its own: the same one in another playlist is another channel.
+function keyOf(inner) {
+  const key = inner.replace(/^\/(live|timeshift)\/[^/]+\/[^/]+\//, '$1/'), password = loginOf(inner)[1];
+  return isPlaylistLogin(password) ? `${createHash('sha256').update(password).digest('hex').slice(0, 16)}/${key}` : key;
+}
 
 // The Xtream login in a stream path ([] when it can't be read).
 function loginOf(inner) {
@@ -41,7 +48,8 @@ function loginOf(inner) {
 
 function ffmpegArgs(url, ua) {
   return ['-init_hw_device', `vaapi=va:${GPU_DEVICE}`, '-hwaccel', 'vaapi', '-hwaccel_device', 'va', '-hwaccel_output_format', 'vaapi',
-    '-hide_banner', '-loglevel', 'warning', '-fflags', '+genpts+discardcorrupt', '-user_agent', ua, '-i', url, '-map', '0:v:0', '-map', '0:a:0?',
+    '-hide_banner', '-loglevel', 'warning', '-fflags', '+genpts+discardcorrupt', '-user_agent', ua,
+    '-protocol_whitelist', 'http,https,tcp,tls,crypto', '-i', url, '-map', '0:v:0', '-map', '0:a:0?',
     '-vf', 'deinterlace_vaapi=mode=motion_adaptive:rate=frame:auto=1',   // only frames flagged interlaced are touched
     // Alder Lake-N encodes H.264 only in low-power mode; ~6 Mb/s average, like x264 at CRF 23 on busy 1080 pictures.
     '-c:v', 'h264_vaapi', '-low_power', '1', '-rc_mode', 'VBR', '-b:v', '6M', '-maxrate', '9M', '-bufsize', '9M', '-g', '50', '-bf', '0',
@@ -122,12 +130,13 @@ function startJob(key, from, ua) {
 }
 
 /** What ffmpeg reads: Dispatcharr's address for the stream, or the playlist's own. */
-const upstream = async (inner) => {
+const upstream = async (req, inner) => {
   const password = loginOf(inner)[1];
   if (!isPlaylistLogin(password)) return DISPATCHARR.origin + inner;
   const parts = inner.split('/');   // /live/u/p/<id>.ts or /timeshift/u/p/<minutes>/<start>/<id>.ts
   const id = parts[parts.length - 1].replace(/\.\w+$/, '');
-  return parts[1] === 'timeshift' ? catchupAddress(sourceOf(password), id, parts[4], decodeURIComponent(parts[5])) : streamAddress(sourceOf(password), id);
+  const address = await (parts[1] === 'timeshift' ? catchupAddress(sourceOf(password), id, parts[4], decodeURIComponent(parts[5])) : streamAddress(sourceOf(password), id));
+  return address && relayedHere(req, address);
 };
 
 export async function transcode(req, res) {
@@ -135,11 +144,15 @@ export async function transcode(req, res) {
   if (tracked === null) { res.writeHead(410); return res.end(); }   // the player closed it before it got here
   const inner = tracked.slice(3).split('?')[0];
   if (!DEINTERLACE_SERVER || !/^\/(live|timeshift)\/[^?#\s]+$/.test(inner) || inner.includes('..')) { res.writeHead(404); return res.end(); }
-  // The output is shared by channel, so the login is checked here: joining a running job never asks Dispatcharr.
-  if (!(await validLogin(...loginOf(inner)))) { res.writeHead(401); return res.end(); }
-  const key = keyOf(inner);
+  // The output is shared by channel. Dispatcharr is asked for the stream as whoever started it, so for anyone who joins the
+  // login and the channel are checked here. Refused, the player asks Dispatcharr for the channel itself, which has the last word.
+  const [u, p] = loginOf(inner);
+  if (!(await validLogin(u, p, req.socket.remoteAddress))) { res.writeHead(401); return res.end(); }
+  const key = keyOf(inner), by = u + '\0' + p;
+  const joins = () => jobs.has(key) && jobs.get(key).by !== by && !isPlaylistLogin(p);
+  const barred = joins() && !(await mayWatch(u, p, inner.split('/').pop().replace(/\.\w+$/, '')));
   let job = jobs.get(key);
-  const why = job ? '' : refusal();
+  const why = barred ? 'This channel is not on the account\'s list' : job ? '' : refusal();
   if (why) {
     if (LOG && req.method !== 'HEAD') console.warn(`TC ${key} refused: ${why}`);
     res.writeHead(503, { 'content-type': 'application/json' });
@@ -147,9 +160,11 @@ export async function transcode(req, res) {
   }
   if (req.method === 'HEAD') { res.writeHead(200, { 'content-type': 'video/mp2t', 'cache-control': 'no-store' }); return res.end(); }   // the player checking for a free slot: start nothing
   if (!job) {
-    const from = await upstream(inner).catch(() => '');
+    const from = await upstream(req, inner).catch(() => '');
     if (!from) { res.writeHead(404); return res.end(); }
+    if (jobs.has(key)) return transcode(req, res);   // somebody started it meanwhile
     job = startJob(key, from, UA);
+    job.by = by;
   }
   clearTimeout(job.linger); job.linger = null;
 

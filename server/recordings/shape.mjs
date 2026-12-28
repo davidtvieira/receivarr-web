@@ -4,7 +4,7 @@ export function shape(r, user) {
   const cp = r.custom_properties || {}, prog = cp.program || {};
   const start = Date.parse(r.start_time), end = Date.parse(r.end_time), now = Date.now();
   let status = cp.status || '';
-  if (!status) status = end <= now ? 'completed' : start <= now ? 'recording' : 'scheduled';
+  if (!status) status = !(start > 0 && end > 0) ? 'unknown' : end <= now ? 'completed' : start <= now ? 'recording' : 'scheduled';
   if (status === 'recording' && end + 30 * 60e3 < now) status = 'interrupted';   // still "recording" long after its end: it died
   // What was really recorded (Dispatcharr's started_at / stopped_at or ended_at, UTC without a zone), and its size: a stopped
   // or interrupted recording is shorter than its scheduled times.

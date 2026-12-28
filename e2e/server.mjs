@@ -22,7 +22,7 @@ const back = await listen((req, res) => {
   const send = (body, type = 'application/json') => { res.writeHead(200, { 'content-type': type }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
   if (url.pathname === '/xmltv.php') return send(guide(), 'application/xml');
   if (url.pathname !== '/player_api.php') return dispatcharr(req, res);
-  const ok = ['ana', 'bia'].includes(url.searchParams.get('username')) && url.searchParams.get('password') === 'secret';
+  const ok = ['ana', 'bia', 'gil'].includes(url.searchParams.get('username')) && url.searchParams.get('password') === 'secret';
   const action = url.searchParams.get('action');
   if (!ok) return send({ user_info: { auth: 0 } });
   if (action === 'get_live_categories') return send(CATEGORIES);

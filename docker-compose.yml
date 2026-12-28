@@ -12,7 +12,12 @@ services:
       # CAST_BASE_URL: http://192.168.1.10:8080    # for casting: this app's LAN address
       # DEINTERLACE_SERVER: "true"                 # deinterlace here; needs the Intel GPU below
       # DEINT_MAX: "4"                             # channels at once
+    volumes:
+      - web-data:/data                             # keeps viewers signed in after an update
     # devices:
     #   - /dev/dri/renderD128:/dev/dri/renderD128
     # group_add:
     #   - "104"                                    # the host's "render" group id
+
+volumes:
+  web-data:

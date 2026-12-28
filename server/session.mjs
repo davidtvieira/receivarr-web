@@ -4,18 +4,25 @@
 // or { token: null, mismatch } (mismatch: the XC password is right but Dispatcharr's own login refuses it). Sessions live in memory for 12 h. With a companion, a session is opened
 // there too and used for its routes (the browser only ever holds this server's token).
 import { randomBytes } from 'node:crypto';
-import { api, login, refused, unsure, validLogin } from './dispatcharr.mjs';
+import { api, checkLogin, login, refused, unsure, validLogin } from './dispatcharr.mjs';
 import { companionJson } from './companion.mjs';
 import { XTREAM } from './config.mjs';
 import { m3uLogin } from './m3u/index.mjs';
 import { isPlaylistLogin, playlist, sourceOf } from './m3u/playlist.mjs';
+import { isPass, open } from './pass.mjs';
 import { json, readBody } from './respond.mjs';
 
 const SESSION_MS = 12 * 3600e3, CHECK_MS = 10 * 60e3;
+const PER_PLAYLIST = 20, MOST = 2000;   // sessions at once: a playlist needs no account, so anyone could go on opening them
 const sessions = new Map();
 
 function keep(token, session) {
   for (const [t, s] of sessions) if (s.exp < Date.now()) sessions.delete(t);
+  if (session.m3u) {
+    const same = [...sessions].filter(([, s]) => s.p === session.p);
+    for (const [t] of same.slice(0, Math.max(0, same.length - PER_PLAYLIST + 1))) sessions.delete(t);   // the oldest; its page opens another
+  }
+  while (sessions.size >= MOST) sessions.delete(sessions.keys().next().value);
   sessions.set(token, session);
 }
 
@@ -57,7 +64,8 @@ async function accountOf(user, me) {
 }
 
 export async function startSession(req, res) {
-  const { u, p, check } = await readBody(req);
+  const { u, p: sent, check } = await readBody(req);
+  const p = isPass(sent) ? open(sent) : sent;
   if (isPlaylistLogin(p) || !XTREAM) {   // a playlist has no accounts: the sign-in is the whole session
     if (!m3uLogin(u, p)) return json(res, 200, { token: null });
     await playlist(sourceOf(p)).catch(() => null);   // read now, so the first page does not wait for it
@@ -66,7 +74,10 @@ export async function startSession(req, res) {
     return json(res, 200, { token, level: 0, dvr: 'none', account: null });
   }
   if (!u || !p) return json(res, 200, { token: null, retry: false });
-  if (!(await login(u, p, false, !!check))) return json(res, 200, { token: null, retry: unsure(u) && (!!check || !refused(u, p)), mismatch: refused(u, p) && await validLogin(u, p) });
+  // The XC password is what signs in. Asked first: a wrong one must not use up Dispatcharr's 3 logins a minute.
+  const right = await checkLogin(u, p, req.socket.remoteAddress);
+  if (right !== 'good') return json(res, 200, { token: null, retry: right !== 'bad', mismatch: false });
+  if (!(await login(u, p, false, !!check))) return json(res, 200, { token: null, retry: unsure(u, p) && (!!check || !refused(u, p)), mismatch: refused(u, p) });
   const me = await api({ u, p }, '/api/accounts/users/me/');
   if (!me) return json(res, 200, { token: null, retry: true });
   const token = randomBytes(24).toString('base64url');

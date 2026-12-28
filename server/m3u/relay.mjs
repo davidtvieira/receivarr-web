@@ -2,16 +2,23 @@
 // content). Playlists are rewritten so their segments come back through here too, and only addresses this server
 // wrote itself can be fetched this way (each carries a signature made with a key that lives as long as the server).
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { Readable } from 'node:stream';
-import { LOG, USER_AGENT } from '../config.mjs';
+import path from 'node:path';
+import { LOG } from '../config.mjs';
+import { outside, textOf } from '../outside.mjs';
 
 const KEY = randomBytes(32);
 const STALL_MS = 20000;   // a stream that has not moved for this long: its viewer has gone
 
 const sign = (url) => createHmac('sha256', KEY).update(url).digest('base64url');
 
-/** The address of `url` through this server. */
-export const relayed = (url) => `/m3u/relay?u=${encodeURIComponent(url)}&s=${sign(url)}`;
+/** The address of `url` through this server. It ends as the original does (.ts, .m3u8): newer ffmpegs go by that. */
+export function relayed(url) {
+  let ext = '';
+  try { ext = /^\.\w{1,5}$/.exec(path.posix.extname(new URL(url).pathname))?.[0] || ''; } catch { /* no address: refused when it is asked for */ }
+  return `/m3u/relay/x${ext}?u=${encodeURIComponent(url)}&s=${sign(url)}`;
+}
+/** The same for a program on this machine (ffmpeg), so it reaches nothing this server wouldn't. */
+export const relayedHere = (req, url) => `http://127.0.0.1:${req.socket.localPort}${relayed(url)}`;
 
 /** The address in a request to /m3u/relay, or '' when its signature is wrong. */
 export function relayTarget(search) {
@@ -20,6 +27,10 @@ export function relayTarget(search) {
   const want = Buffer.from(sign(url)), got = Buffer.from(s);
   return want.length === got.length && timingSafeEqual(want, got) && /^https?:\/\//i.test(url) ? url : '';
 }
+
+// What a browser may take it for. Anything else is only bytes: a page or a script from outside would run as if it were this app's.
+const typeOf = (type) => (/^(video|audio|image)\/[\w.+-]+$|^text\/vtt$/i.test(type.split(';')[0].trim()) ? type : 'application/octet-stream');
+const SAFE = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };   // an SVG can hold a script
 
 const isPlaylist = (type, url) => /mpegurl/i.test(type || '') || /\.m3u8?(\?|$)/i.test(url);
 
@@ -39,20 +50,19 @@ export async function relay(req, res, url, { maxAge = 0, onClose } = {}) {
   const close = () => ac.abort();
   res.on('close', () => { close(); onClose?.(); });
   try {
-    const headers = { ...(USER_AGENT ? { 'user-agent': USER_AGENT } : {}), ...(req.headers.range ? { range: req.headers.range } : {}) };
-    const r = await fetch(url, { signal: ac.signal, headers, redirect: 'follow' });
-    const type = r.headers.get('content-type') || '';
+    const r = await outside(url, { signal: ac.signal, headers: req.headers.range ? { range: req.headers.range } : {} });
+    const type = r.headers['content-type'] || '';
     if (LOG) console.log(`${req.method} ${new URL(url).host}${new URL(url).pathname.replace(/^\/(live|timeshift|movie|series)\/[^/]+\/[^/]+\//, '/$1/…/…/').replace(/\/[^/]*[0-9a-f]{16,}[^/]*/g, '/…')} -> ${r.status}`);
     if (isPlaylist(type, r.url) && r.ok) {
-      const body = rewrite(await r.text(), r.url);
-      res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
+      const body = rewrite(await textOf(r.body, 5e6), r.url);
+      res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'cache-control': 'no-store', 'access-control-allow-origin': '*', ...SAFE });
       return res.end(body);
     }
-    const h = { 'content-type': type || 'application/octet-stream', 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store' };
-    for (const k of ['content-length', 'content-range', 'accept-ranges']) if (r.headers.get(k)) h[k] = r.headers.get(k);
+    const h = { ...SAFE, 'content-type': typeOf(type), 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store' };
+    for (const k of ['content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) h[k] = r.headers[k];
     res.writeHead(r.status, h);
-    if (!r.body || req.method === 'HEAD') return res.end();
-    const body = Readable.fromWeb(r.body);
+    const { body } = r;
+    if (req.method === 'HEAD') { body.destroy(); return res.end(); }
     let last = Date.now();
     body.on('data', () => { last = Date.now(); });
     const watch = setInterval(() => { if (Date.now() - last > STALL_MS && /mp2t|octet-stream|video/.test(type)) { clearInterval(watch); res.destroy(); } }, 5000);
@@ -61,6 +71,6 @@ export async function relay(req, res, url, { maxAge = 0, onClose } = {}) {
     body.pipe(res);
   } catch (e) {
     if (ac.signal.aborted) return;
-    if (!res.headersSent) { res.writeHead(502, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'The playlist\'s server did not answer' })); } else res.destroy();
+    if (!res.headersSent) { res.writeHead(502, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: e.code === 'EPRIVATE' ? e.message : 'The playlist\'s server did not answer' })); } else res.destroy();
   }
 }

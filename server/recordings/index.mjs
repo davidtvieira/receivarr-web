@@ -12,17 +12,19 @@ import * as mp4 from './mp4.mjs';
 import { original } from './original.mjs';
 import { shape } from './shape.mjs';
 
-// May this viewer open recording `id`? Asked of whoever owns the list; remembered 10 min.
+// May this viewer open recording `id`? Asked of whoever owns the list; remembered for a minute (seeking asks again and again).
+const SEEN_MS = 60e3;
 const seen = new Map(); // `${user}:${id}` -> time allowed
 async function canSee(user, id) {
   const k = `${user.u}:${id}`;
-  if (Date.now() - (seen.get(k) || 0) < 600e3) return true;
+  if (Date.now() - (seen.get(k) || 0) < SEEN_MS) return true;
   let ok;
   if (COMPANION) {
     const ask = (t) => companionJson('/rec/list', { headers: { authorization: 'Bearer ' + t } });
     const list = (await ask(user.companion)) || (await ask(await openCompanion(user)));
     ok = !!list?.some((r) => String(r.id) === String(id));
   } else ok = !!(await api(user, `/api/channels/recordings/${id}/`));
+  for (const [old, at] of seen) if (Date.now() - at >= SEEN_MS) seen.delete(old);
   if (ok) seen.set(k, Date.now());
   return ok;
 }
@@ -79,10 +81,10 @@ export async function recordings(req, res) {
   }
   if (COMPANION) {
     const deleting = id && !parts[2] && req.method === 'DELETE';
-    return toCompanion(req, res, user.companion || (await openCompanion(user)), (status) => {
+    return toCompanion(req, res, { token: user.companion || (await openCompanion(user)), done: (status) => {
       if (status === 401) user.companion = ''; // it restarted: the next request signs in again
       if (deleting && status === 200) { seen.clear(); mp4.drop(id); }
-    });
+    } });
   }
   const manage = user.dvr === 'manage';
 
@@ -135,7 +137,7 @@ export async function recordings(req, res) {
   if (!parts[2] && req.method === 'DELETE') {
     if (!manage) return json(res, 403, { error: 'Not allowed' });
     const r = await api(user, `/api/channels/recordings/${id}/`, { method: 'DELETE' });
-    if (r) mp4.drop(id);
+    if (r) { seen.clear(); mp4.drop(id); }
     return r ? json(res, 200, { ok: true }) : json(res, 502, { error: 'Could not delete it' });
   }
   if (parts[2] === 'file' && (req.method === 'GET' || req.method === 'HEAD')) return original(id, user, req, res);
