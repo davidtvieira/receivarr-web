@@ -1,5 +1,5 @@
 name: CI
-# Pull requests only (work on dev is built and tested on your own machine); pushes to main are tested by release.yml.
+# Pull requests only. main takes code only through one that passed this, so release.yml does not test again.
 on:
   pull_request:
 

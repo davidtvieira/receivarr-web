@@ -310,7 +310,7 @@ npm run test:e2e                                      # after a build
 |---|---|---|
 | `.github/workflows/ci.yml` | Pull requests | Lint, tests, build, browser tests, Docker build |
 | `.github/workflows/dev.yml` | Code pushed to `dev` | Publishes the image `:dev` |
-| `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. **People who update get it** |
+| `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. It was tested in the pull request. **People who update get it** |
 
 Changes to only `.md` files or `docs/` publish nothing.
 
