@@ -317,6 +317,8 @@ npm run test:e2e                                      # after a build
 
 Changes to only `.md` files or `docs/` publish nothing.
 
+Every image carries its version in the label `org.opencontainers.image.version`, which dashboards and update checkers read.
+
 > The dev pre-release has a git **tag** called `dev`, the same name as the branch. Write `origin/dev` to start a branch, or Git may take the tag.
 
 ### Which tests run where

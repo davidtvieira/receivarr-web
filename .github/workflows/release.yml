@@ -42,6 +42,7 @@ jobs:
         with:
           context: .
           push: true
+          labels: org.opencontainers.image.version=${{ env.VERSION }} # what dashboards and update checkers read
           tags: |
             ghcr.io/${{ github.repository }}:${{ env.VERSION }}
             ghcr.io/${{ github.repository }}:latest
