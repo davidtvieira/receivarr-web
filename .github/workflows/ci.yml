@@ -1,12 +1,11 @@
 name: CI
-# Pull requests: the slower checks, which dev.yml leaves out, and the quick ones unless they passed on dev already.
-# main takes code only through a pull request that passed this, so release.yml does not test again.
+# Pull requests, the only way into dev and main. To dev: the quick tests. To main: everything.
+# So dev.yml and release.yml, which run after the merge, only publish.
 on:
   pull_request:
 
 permissions:
   contents: read
-  checks: read # did dev test it already?
 
 concurrency: # a newer push to the pull request replaces the run
   group: ci-${{ github.ref }}
@@ -17,16 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Did the tests of dev.yml pass on this very commit?
-        id: dev
-        if: github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          DONE=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=tests" \
-            --jq '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion == "success")] | length') || DONE=0
-          if [ "$DONE" -gt 0 ]; then echo "passed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -34,10 +23,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-        if: steps.dev.outputs.passed != 'true'
       - run: npm test
-        if: steps.dev.outputs.passed != 'true'
       - run: npm run build
+        if: github.base_ref == 'main'
       - run: npx playwright install --with-deps chromium
+        if: github.base_ref == 'main'
       - run: npm run test:e2e
+        if: github.base_ref == 'main'
       - run: docker build .
+        if: github.base_ref == 'main'

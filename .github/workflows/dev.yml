@@ -1,5 +1,5 @@
 name: Dev
-# Every push of code to dev: the quick tests, and then the image as ":dev", in place of the last one. No tag, no release,
+# Every push of code to dev (tested in its pull request, see ci.yml): the image as ":dev", in place of the last one. No tag, no release,
 # and "latest" stays on the last release.
 on:
   push:
@@ -15,22 +15,8 @@ concurrency: # a newer push replaces the run
   cancel-in-progress: true
 
 jobs:
-  tests: # a pull request to main looks for this name: see ci.yml
-    if: github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-
   image:
-    needs: tests
+    if: github.ref == 'refs/heads/dev'
     permissions:
       contents: read
       packages: write # the image
