@@ -329,7 +329,13 @@ Every commit, merges too, is written as `type: short description of what is done
 | `ci` | Workflows and publishing |
 | `chore` | Anything else: dependencies, merges |
 
-For example: `fix: recordings with unreadable dates show as unknown`. One kind of change per commit.
+```
+feat: add support for other processors
+fix: bug on opening webpage on firefox
+refactor: tailscale module
+```
+
+Lowercase, short and plain. One kind of change per commit.
 
 ## The other repositories
 
