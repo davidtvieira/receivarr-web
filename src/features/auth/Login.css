@@ -8,6 +8,7 @@
 .field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 .login__error { min-height: 1.4em; color: var(--danger); font-size: 13px; }
 .login__note { color: var(--muted); font-size: 12px; text-align: center; }
+.login__http { color: var(--text-dim); }
 
 .login__tag { padding: 2px 7px; border: 1px solid #a16207; border-radius: 4px; background: rgba(234,179,8,.12); color: #b45309; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .login__alpha { padding: 10px 12px; border: 1px solid rgba(234,179,8,.35); border-radius: var(--radius); background: rgba(234,179,8,.10); color: var(--text-dim); font-size: 13px; line-height: 1.45; }

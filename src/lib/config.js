@@ -29,7 +29,7 @@ let offered = null;
 export function applySource(cred) {
   offered ||= structuredClone(config);
   Object.assign(config, structuredClone(offered));
-  if (!cred?.p?.startsWith('m3u:')) return;
+  if (!cred?.playlist && !cred?.p?.startsWith('m3u:')) return;
   Object.assign(config, { source: 'm3u', companion: 'none', recordings: false, thumbnails: false, cast: { ...config.cast, enabled: false } });
 }
 

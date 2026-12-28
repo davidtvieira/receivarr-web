@@ -18,7 +18,7 @@ const KINDS = {
   play: { title: 'Play this recording?', note: 'Converted on the server first: can take a few minutes.', btn: 'Play', icon: <Play size={14} />, detail: 'Your browser can’t play the recorded file as it is (MKV, often with MP2 or AC-3 audio), so the server makes a copy it can play: the video is kept as it is and only the sound is converted. A long recording can take a few minutes. The copy is deleted when you close the player, so this happens every time you play it.', variant: 'action' },
   delete: { title: 'Delete this recording?', note: 'The file is deleted too.', btn: 'Delete', icon: <Trash size={16} /> },
 };
-const STATE = { recording: 'Recording', scheduled: 'Scheduled', completed: 'Finished', stopped: 'Stopped', interrupted: 'Interrupted', failed: 'Failed' };
+const STATE = { recording: 'Recording', scheduled: 'Scheduled', completed: 'Finished', stopped: 'Stopped', interrupted: 'Interrupted', failed: 'Failed', unknown: 'Unknown' };
 
 // A recording's Stop recording / Cancel recording / Delete (and Play, which converts it on the server each time), asked first and laid out like a programme's details
 // (ProgrammeModal's look): channel with the recording's state, title, when, how much is recorded and left (while it

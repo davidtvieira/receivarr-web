@@ -81,6 +81,11 @@ services:
     environment:
       DISPATCHARR_URL: http://192.168.1.10:9191
       # COMPANION_URL: http://192.168.1.10:8998    # with the companion
+    volumes:
+      - web-data:/data                             # keeps viewers signed in after an update
+
+volumes:
+  web-data:
 ```
 
 ```sh
@@ -113,6 +118,8 @@ Environment variables, or lines in `.env`. None is required; restart after chang
 | `RECORDINGS`, `CATCHUP_ENABLED`, `EPG_ENABLED`, `CAST` | `false` switches that part off | `true` |
 | `CAST_BASE_URL` | This app's LAN address, for casting | found automatically |
 | `DEINTERLACE_SERVER` | Deinterlace on the server with ffmpeg | `false` |
+| `PRIVATE_SOURCES` | Simple mode: allow playlists on your own network | `false` |
+| `FRAME_ANCESTORS` | Other sites that may show the app inside their page, such as a dashboard | none |
 
 Each viewer's own choices are in the app's Settings.
 
@@ -140,15 +147,19 @@ flowchart LR
     web -- simple mode --> provider
 ```
 
-The browser only talks to the web server, which signs viewers in and fetches everything for them. Logins are kept in memory.
+The browser only talks to the web server, which signs viewers in and fetches everything for them. The browser doesn't keep the password: it keeps an encrypted pass that only this server can open. The server holds logins in memory only.
 
-In **Simple mode**, anyone who can sign in can make the server fetch a web address, so keep it on your own network.
+In **Simple mode**, viewers choose which address the server reads, so it refuses addresses on your own network. If your playlist is on one, set `PRIVATE_SOURCES=true`, and only do so if you trust everyone who can open the app.
+
+Over plain `http`, others on the same network could read a password while someone signs in. The sign-in page says so. HTTPS or a VPN such as Tailscale avoids it.
 
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
-| Sign-in refused | Use the XC password |
+| Sign-in refused | Use the XC password. After many wrong ones, wait 5 minutes |
+| "That address is on a private network" | Simple mode with a playlist at home: set `PRIVATE_SOURCES=true` |
+| Everyone has to sign in after an update | Keep `/data` in a volume, as in the compose file |
 | No recordings or account details | The normal password must be the same as the XC one |
 | HTTP 403 on a stream | Dispatcharr's network access settings block this server |
 | No sound, or unsupported format | The browser can't decode it. Use a Dispatcharr stream profile that converts the audio |

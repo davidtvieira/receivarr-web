@@ -4,10 +4,12 @@ export function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/** The request's JSON object ({} when there is none or it isn't one); a body over `limit` characters drops the connection. */
+/** The request's JSON object ({} when there is none, it isn't one, or the connection ended early); a body over `limit`
+ *  characters drops the connection. */
 export const readBody = (req, limit = 1e5) => new Promise((done) => {
   let s = '';
-  req.on('data', (c) => { s += c; if (s.length > limit) req.destroy(); });
+  req.on('data', (c) => { s += c; if (s.length > limit) { req.destroy(); done({}); } });
+  for (const gone of ['close', 'error']) req.on(gone, () => done({}));   // after 'end' this changes nothing
   req.on('end', () => {
     try {
       const body = JSON.parse(s || '{}');

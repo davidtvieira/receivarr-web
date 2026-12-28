@@ -4,9 +4,10 @@ import { CLIENT_CONFIG, COMPANION, DEBUG, DEINT_MAX, DISPATCHARR, SUPPORTED_DISP
 import { m3uRoute } from './m3u/index.mjs';
 import { companionJson, toCompanion } from './companion.mjs';
 import { publicIp } from './dispatcharr.mjs';
+import { isPass, open, openAddress, seal } from './pass.mjs';
 import { proxy, PROXIED } from './proxy.mjs';
 import { recordings } from './recordings/index.mjs';
-import { json } from './respond.mjs';
+import { json, readBody } from './respond.mjs';
 import { startSession, userOf } from './session.mjs';
 import { serveFile } from './static.mjs';
 import { streamInfo } from './streaminfo.mjs';
@@ -57,6 +58,20 @@ const ROUTES = {
 // Only with a companion: synced settings (without one they stay in the browser) and the guide's pictures.
 const EXTRAS = { '/profile': true, '/thumbnail': true, '/refresh': true };
 
+/** POST /seal {p}: the pass the browser keeps instead of the password (pass.mjs). Whether it is right is not said here. */
+async function sealed(req, res) {
+  const { p } = await readBody(req);
+  if (typeof p !== 'string' || !p) return json(res, 400, { error: 'No password' });
+  return json(res, 200, { p: isPass(p) && open(p) !== null ? p : seal(p) });
+}
+
+/** The companion gets the password itself: it can't open a pass. */
+async function withLogin(req, res) {
+  const body = await readBody(req, 1e6);
+  if (isPass(body.p)) body.p = open(body.p);
+  return toCompanion(req, res, { body: JSON.stringify(body) });
+}
+
 /** Every request. A failing one is answered, never taking the server down. */
 export function handler(req, res) {
   const fail = (e) => {
@@ -66,6 +81,7 @@ export function handler(req, res) {
   };
   if (!URL.canParse(req.url, 'http://x')) return json(res, 400, { error: 'Bad address' });
   try {
+    if (!openAddress(req)) return json(res, 401, { error: 'Not signed in' });   // sealed by another server, or with an old key
     dispatch(req, res)?.catch?.(fail);
   } catch (e) {
     fail(e);
@@ -78,12 +94,13 @@ function dispatch(req, res) {
   if (route === '/stream-info' && userOf(req)?.m3u) return json(res, 404, {});   // a playlist has no stream details
   if (Object.hasOwn(ROUTES, route)) return ROUTES[route](req, res);
   if (route === '/session') return req.method === 'POST' ? startSession(req, res) : json(res, 405, {});
+  if (route === '/seal') return req.method === 'POST' ? sealed(req, res) : json(res, 405, {});
   if (route === '/stream-close') {
     closeStream(new URL(req.url, 'http://x').searchParams.get('vpid'));
     res.writeHead(204, { 'cache-control': 'no-store' });
     return res.end();
   }
-  if (Object.hasOwn(EXTRAS, route)) return COMPANION ? toCompanion(req, res) : json(res, 404, {});
+  if (Object.hasOwn(EXTRAS, route)) return !COMPANION ? json(res, 404, {}) : req.method === 'POST' ? withLogin(req, res) : toCompanion(req, res);
   if (route === '/recordings' || req.url.startsWith('/rec/')) return recordings(req, res);
   if (req.url.startsWith('/tc/')) return transcode(req, res);
   return PROXIED.test(req.url) ? proxy(req, res) : serveFile(req, res);

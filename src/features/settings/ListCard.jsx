@@ -6,11 +6,6 @@ import { ListIcon, LogOut, RefreshIcon } from '../../components/ui/Icons.jsx';
 import { xc } from '../../lib/dispatcharr/session.js';
 import { day, left } from '../../lib/expiry.js';
 
-// The host the playlist comes from (never the rest of the address: it holds the password).
-function hostOf(cred) {
-  try { return new URL(JSON.parse(atob(cred.p.slice(4).replace(/-/g, '+').replace(/_/g, '/'))).m3u).host; } catch { return ''; }
-}
-
 export default function ListCard({ cred, onSignOut }) {
   const [info, setInfo] = useState(null);
   const [asked, setAsked] = useState(0);
@@ -31,7 +26,7 @@ export default function ListCard({ cred, onSignOut }) {
         <span className="lcard__icon"><ListIcon size={26} /></span>
         <div className="lcard__text">
           <div className="lcard__name" translate="no">{cred.u}</div>
-          <div className="lcard__host" translate="no">{hostOf(cred)}</div>
+          <div className="lcard__host" translate="no">{cred.host}</div>
         </div>
       </div>
       {(max > 0 || ends) && (
