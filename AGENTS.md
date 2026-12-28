@@ -314,6 +314,15 @@ npm run test:e2e                                      # after a build
 
 Changes to only `.md` files or `docs/` publish nothing.
 
+### Which tests run where
+
+| Where | What runs |
+|---|---|
+| Your own branch, on your machine | Only the tests of what you changed: `node --test test/signin.test.mjs` |
+| A push to `dev`, on GitHub | Lint and all unit tests, then the image `:dev` |
+| The pull request to `main`, on GitHub | Everything: the page build, the browser tests and the Docker build, and the tests of `dev` unless they passed on that same commit |
+| After the merge to `main` | No tests. It publishes |
+
 ### Commit messages
 
 Every commit, merges too, is written as `type: short description of what is done there`.
@@ -361,5 +370,5 @@ Lowercase, short and plain. One kind of change per commit.
 - [ ] It works with a mouse, on a phone, and with only the arrow keys
 - [ ] English and Portuguese are there
 - [ ] No login or address is logged or committed
-- [ ] `npm run lint && npm test && npm run build && npm run test:e2e` passes
+- [ ] The tests of what you changed pass. GitHub runs the rest
 - [ ] This file, `README.md` and `.env.example` are up to date
