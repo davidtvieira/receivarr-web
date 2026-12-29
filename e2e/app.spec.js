@@ -241,3 +241,34 @@ test('Home shows both rows whole, with nothing to scroll', async ({ page }) => {
     expect(at.top, 'and on the screen').toBeGreaterThanOrEqual(0);
   }
 });
+
+test('a favourite category the guide no longer has stays, and all can be cleared', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { localStorage['u:ana:favCats'] = JSON.stringify(['Curling']); });
+  await page.reload();
+  await opened(page);
+  await go(page, 'Explore');
+  await page.getByRole('button', { name: 'Favourite categories' }).click();
+  const picker = page.getByRole('dialog', { name: 'Favourite categories' });
+  await expect(picker.locator('.is-missing')).toContainText('Not in the guide now');
+  await picker.getByRole('button', { name: 'Clear categories' }).click();
+  await page.getByRole('dialog', { name: 'Clear categories' }).getByRole('button', { name: 'Clear categories' }).click();
+  await expect(picker).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage['u:ana:favCats'])).toBe('[]');
+});
+
+test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  const news = page.getByRole('dialog', { name: /What’s new/ });
+  await expect(news).toHaveCount(0);
+  await page.evaluate(() => { localStorage.seenNews = '"0.0.1"'; });
+  await page.reload();
+  await opened(page);
+  await expect(news).toBeVisible();
+  await news.getByRole('button', { name: 'OK' }).click();
+  await page.reload();
+  await opened(page);
+  await expect(news).toHaveCount(0);
+});

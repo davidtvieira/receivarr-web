@@ -226,7 +226,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Explore** | A row per category for the next 3 hours | `features/explore/rows.js` |
 | **TV guide** | A timeline with search, group and favourites filters | `features/guide` |
 | **Search** | Channels, on now, coming up, earlier | `features/search` |
-| **Favourites** | Channels, and categories in order | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
+| **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; only the viewer removes one | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
 | **Catch-up and rewind** | From the start, from a time, or a few steps back | `features/player/hooks/useTimeshift.js` |
@@ -240,6 +240,8 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Account** | Name, role, subscriptions, streams, Dispatcharr's IP | `features/account` |
 | **Settings** | The Android apps' groups, with one Discard / Save bar | `features/settings` |
 | **Synced settings** | With the companion only | `lib/profile.js`, `lib/profileDiff.js` |
+| **User agent** | In Simple mode: who the server says it is to the provider. The choice travels as a cookie | `lib/agent.js`, `server/outside.mjs` |
+| **What's new** | Once after an update, and from Settings. Write its lines and version again for each release | `lib/whatsNew.js` |
 | **Themes** | Dark, light or the device's, five accents | `lib/themes.js` |
 | **Install as an app** | Needs HTTPS | `public/manifest.webmanifest`, `public/sw.js` |
 | **Problem reports** | Copied by the viewer, with logins and addresses blanked | `src/debug` |

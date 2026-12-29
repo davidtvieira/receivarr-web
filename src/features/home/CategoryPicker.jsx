@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import Button, { CancelButton } from '../../components/ui/Button.jsx';
 import { fold } from '../../lib/format.js';
-import { Check, ChevronDown, ChevronUp, Close, Search as SearchIcon, Star } from '../../components/ui/Icons.jsx';
+import { Check, ChevronDown, ChevronUp, Close, Search as SearchIcon, Star, Trash } from '../../components/ui/Icons.jsx';
 
 const title = (k) => k[0].toUpperCase() + k.slice(1);   // as Explore's rows show them
 
@@ -22,6 +22,10 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
     }
     return [...n.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [channels, progsFor]);
+  // Chosen, but nothing in the guide has it now: grey, never removed, as it can come back.
+  const there = new Set(all.map(([k]) => k.toLowerCase()));
+  const missing = (k) => all.length > 0 && !there.has(k.trim().toLowerCase());
+  const [clearing, setClearing] = useState(false);
   const set = new Set(draft.map((k) => k.toLowerCase()));
   const needle = fold(q.trim());
   const shown = all.filter(([k]) => !set.has(k.toLowerCase()) && (!needle || fold(k).includes(needle)));   // the chosen ones live in the list above, not here
@@ -41,14 +45,14 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
           {draft.map((k, i) => (
             // Dragging: the list reorders live as the item passes over the others (showing where it will land), and the
             // dragged item is highlighted; letting go keeps that order.
-            <div key={k} className={'catpick__item' + (dragging === k ? ' is-dragging' : '')} draggable
+            <div key={k} className={'catpick__item' + (dragging === k ? ' is-dragging' : '') + (missing(k) ? ' is-missing' : '')} draggable
               onDragStart={(e) => { drag.current = i; setDragging(k); e.dataTransfer.effectAllowed = 'move'; }}
               onDragEnter={() => { if (drag.current != null && drag.current !== i) { move(drag.current, i); drag.current = i; } }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => e.preventDefault()}
               onDragEnd={() => { drag.current = null; setDragging(null); }}>
               <span className="catpick__pos">{i + 1}</span>
-              <span className="catpick__name">{title(k)}</span>
+              <span className="catpick__name">{title(k)}{missing(k) && <small>Not in the guide now</small>}</span>
               <button type="button" className="catpick__mv" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Move up" title="Move up"><ChevronUp size={16} /></button>
               <button type="button" className="catpick__mv" onClick={() => move(i, i + 1)} disabled={i === draft.length - 1} aria-label="Move down" title="Move down"><ChevronDown size={16} /></button>
               <button type="button" className="catpick__mv" onClick={() => toggle(k)} aria-label="Remove" title="Remove"><Close size={16} /></button>
@@ -72,10 +76,17 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
         </div>
 
         <div className="catpick__actions">
+          {chosen.length > 0 && <Button variant="danger" className="catpick__clear" onClick={() => setClearing(true)} icon={<Trash size={16} />}>Clear categories</Button>}
           <CancelButton onClick={onClose} />
           <Button variant="action" disabled={!changed} onClick={() => { onChange(draft); onClose(); }} icon={<Check size={16} />}>Save</Button>
         </div>
       </div>
+      {clearing && (
+        <Modal title="Clear categories" onClose={() => setClearing(false)}>
+          <p>Removes all your favourite categories, also the grey ones.</p>
+          <div className="sactions"><CancelButton onClick={() => setClearing(false)} /><Button variant="danger" onClick={() => { onChange([]); onClose(); }} icon={<Trash size={16} />}>Clear categories</Button></div>
+        </Modal>
+      )}
     </Modal>
   );
 }

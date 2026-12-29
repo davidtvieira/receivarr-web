@@ -1,6 +1,16 @@
 // Portuguese (Portugal) for the interface, keyed by the English text exactly as the app shows it (trimmed).
 // Whole strings only; strings with numbers or names in them are in PT_PATTERNS below.
 export const PT = {
+  'Loading channels…': 'A carregar os canais…', 'Loading the guide…': 'A carregar o guia…', 'Loading logos…': 'A carregar os logótipos…',
+  'Not in the guide now': 'Não está no guia agora', 'Clear categories': 'Limpar categorias',
+  'Removes all your favourite categories, also the grey ones.': 'Remove todas as suas categorias favoritas, também as cinzentas.',
+  'User agent': 'User agent', 'Custom': 'Personalizado',
+  'Who the server says it is to your provider. Change it only if it refuses.': 'Como o servidor se apresenta ao seu fornecedor. Mude só se ele recusar.',
+  'What’s new': 'Novidades', 'What changed in this version': 'O que mudou nesta versão',
+  'The bar under the picture shows how far you are from live.': 'A barra por baixo da imagem mostra a que distância está do direto.',
+  'Favourite categories missing from the guide turn grey, and all of them can be cleared.': 'As categorias favoritas que não estão no guia ficam cinzentas, e pode limpá-las todas.',
+  'While the page opens, it says what it is loading.': 'Enquanto a página abre, diz o que está a carregar.',
+  'The server can tell your provider it is another player: Settings, Player, User agent.': 'O servidor pode apresentar-se ao seu fornecedor como outro leitor: Definições, Leitor, User agent.',
   'Next ·': 'A seguir ·',
   'Sign-in mode': 'Modo de entrada',
   'How far the player’s buttons and Left / Right jump.': 'Quanto saltam os botões do leitor e Esquerda / Direita.',
@@ -346,6 +356,7 @@ export const ptPatterns = (tr) => [
   [/^Add (.+) to favourites$/, 'Adicionar $1 aos favoritos'], [/^Remove (.+) from favourites$/, 'Remover $1 dos favoritos'],
   [/^(\d+) h (\d+) min$/, '$1 h $2 min'],
   [/^Built (.+) \(UTC\)\. If this looks old, hard-refresh\.$/, 'Compilado $1 (UTC). Se parecer antigo, force a atualização da página.'],
+  [/^What’s new in (.+)$/, 'Novidades da versão $1'],
   [/^Built (.+) UTC$/, 'Compilado $1 UTC'],
   [/^Watching (\d+) of (\d+) streams allowed at once$/, 'A assistir a $1 de $2 transmissões permitidas em simultâneo'],
   [/^Watching (\d+) of (\d+)$/, 'A assistir a $1 de $2'],

@@ -12,7 +12,7 @@ function guide() {
   const from = Math.floor(Date.now() / HOUR) * HOUR;
   const items = CHANNELS.flatMap((name, c) => Array.from({ length: 16 }, (_, i) => {
     const h = i - 3, title = name === 'Sport Arena' && h === 0 ? 'Cup Derby' : `${name} hour ${i + 1}`;
-    return `<programme channel="c${c + 1}" start="${stamp(from + h * HOUR)}" stop="${stamp(from + (h + 1) * HOUR)}"><title>${title}</title><desc>About ${title}</desc></programme>`;
+    return `<programme channel="c${c + 1}" start="${stamp(from + h * HOUR)}" stop="${stamp(from + (h + 1) * HOUR)}"><title>${title}</title><category>Football</category><desc>About ${title}</desc></programme>`;
   }));
   return `<?xml version="1.0" encoding="UTF-8"?><tv>${items.join('')}</tv>`;
 }
