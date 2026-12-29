@@ -1,6 +1,7 @@
 import { copyText } from '../../lib/clipboard.js';
 import { MiniPlayer, RefreshIcon } from '../../components/ui/Icons.jsx';
 import { usePref } from '../../lib/prefs.js';
+import { onNow } from '../../lib/programmes.js';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useLayoutEffect } from 'react';
 import { makeVideo } from './playback/session.js';
 import Button from '../../components/ui/Button.jsx';
@@ -26,6 +27,13 @@ import { useWakeLock } from './hooks/useWakeLock.js';
 import { useStreamInfo } from './hooks/useStreamInfo.js';
 import { usePlayback } from './playback/usePlayback.js';
 import './Player.css';
+
+// The programme on screen, and how long it has left from there.
+function NowPlaying({ prog, at }) {
+  if (!prog) return null;
+  const m = Math.max(0, Math.ceil((prog.e - at) / 60000));
+  return <div className="controls__prog"><b>{prog.title}</b><span>{m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min left` : `${m} min left`}</span></div>;
+}
 
 /**
  * One channel on screen: the <video>, the overlays drawn over it (info, big buttons, controls) and everything that goes with
@@ -198,7 +206,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
           </div>
         );
       })()}
-      {channel && <PlayerInfo num={num} channel={channel} replay={replay} isFav={isFav} onToggleFav={onToggleFav} info={info} source={source} onLiveEdge={jumpToEdge} rewoundAt={replay?.rewound || shift.lag ? shift.pos : null} />}
+      {channel && <PlayerInfo num={num} channel={channel} replay={replay} info={info} source={source} onLiveEdge={jumpToEdge} rewoundAt={replay?.rewound || shift.lag ? shift.pos : null} />}
 
       <div className="player__status">
         {status.kind === 'idle' && !channel && <p className="player__note">Pick a channel from the guide.</p>}
@@ -206,7 +214,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
         {status.kind === 'message' && (
           <div className="player__problem">
             <Note text={status.text} />
-            {status.failed && <Button variant="action" onClick={restart} icon={<RefreshIcon size={16} />}>Reload</Button>}
+            {status.failed && <Button variant="action" onClick={restart} icon={<RefreshIcon size={16} />}>Try again</Button>}
           </div>
         )}
       </div>
@@ -216,8 +224,9 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
 
       <PlayerControls paused={paused} muted={soundCtl ? soundCtl.muted : audio.muted} volume={audio.volume} onTogglePlay={togglePlay} onToggleMute={toggleMute}
         onVolume={(e) => setVolume(+e.target.value)} onPip={pip.toggle} onMini={onMini && !isFullscreen ? onMini : null} onFullscreen={onFullscreenOverride ? null : toggleFullscreen} onRotate={canRotate ? rotate : null} cast={extra ? null : cast} airplay={extra ? null : airplay} onClose={onClose}
-        fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
+        isFav={isFav} onToggleFav={channel ? onToggleFav : null} fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
         dint={channel ? dint : null} behind={!!channel && (!!replay || shift.lag > 0)} onLive={replay ? onBackToLive : jumpToEdge}>
+        {channel && isFullscreen && <NowPlaying prog={onNow(progs || [], shift.pos)} at={shift.pos} />}
         {shift.canRewind && <SeekBar bar={shift.bar} live={shift.max} thumb={shift.pos} behind={shift.behind} past={past} dragging={shift.drag != null} onDrag={shift.setDrag} onCommit={commitSeek} />}
         {channel && !extra && !shift.canRewind && shift.bar.programme && <ProgrammeBar bar={shift.bar} at={shift.pos} live={shift.max} past={past} />}
       </PlayerControls>

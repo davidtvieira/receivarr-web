@@ -1,12 +1,11 @@
-import Button from '../../components/ui/Button.jsx';
-import { History, Star, StarFilled } from '../../components/ui/Icons.jsx';
+import { History } from '../../components/ui/Icons.jsx';
 import { config } from '../../lib/config.js';
 import { isDebug } from './hooks/useDebugStats.js';
 import { sourceParts } from './hooks/useStreamInfo.js';
 
 // Over the top of the video, one line: the channel, then a LIVE marker (NOT LIVE after a pause or going back, REPLAY for a past
 // programme) with Dispatcharr's details of the source (viewers with a Dispatcharr web login; in debug mode, DEBUG in .env,
-// the browser's own line when Dispatcharr has none), and the favourite star.
+// the browser's own line when Dispatcharr has none).
 const VIDEO = [[/^avc|^h264/i, 'H.264'], [/^hvc|^hev|^h265/i, 'H.265'], [/^mp4v|^mpeg2|^m2v/i, 'MPEG-2'], [/^av01/i, 'AV1']];
 const AUDIO = [[/^mp4a/i, 'AAC'], [/^ac-3|^ac3/i, 'AC-3'], [/^ec-3|^eac3/i, 'E-AC-3'], [/^mp3|^\.mp3/i, 'MP3'], [/^mp2|^mpeg/i, 'MP2']];
 const name = (list, c) => (c ? (list.find(([re]) => re.test(c)) || [0, c.split('.')[0].toUpperCase()])[1] : '');
@@ -26,7 +25,7 @@ export function streamLine(m) {
 
 // rewoundAt: the moment being watched after going back on a live channel, else null. The info then stays as it is live
 // (the programme on at that moment), tagged; `replay` alone is a past programme opened from the guide.
-export default function PlayerInfo({ num, info, source, channel, replay, rewoundAt, isFav, onToggleFav, onLiveEdge }) {
+export default function PlayerInfo({ num, info, source, channel, replay, rewoundAt, onLiveEdge }) {
   const rewound = rewoundAt != null;
   const past = !!replay && !replay.rewound;
   const catchDays = config.catchup && channel.archiveDays > 0 ? channel.archiveDays : 0;
@@ -43,10 +42,6 @@ export default function PlayerInfo({ num, info, source, channel, replay, rewound
             : <button type="button" className="pinfo__tag" onClick={onLiveEdge} title="Jump to the newest moment">Live</button>}
           {tech && <span className="pinfo__tech" title={source_ ? (source.live ? 'The source playing now' : 'The source started last') : undefined}>{tech}</span>}
         </div>
-      </div>
-      <div className="pinfo__actions">
-        <Button variant="icon" onClick={onToggleFav} aria-pressed={isFav} aria-label={isFav ? 'Remove from favourites' : 'Add to favourites'}
-          title={isFav ? 'Remove from favourites (S)' : 'Add to favourites (S)'} icon={isFav ? <StarFilled /> : <Star />} />
       </div>
     </div>
   );
