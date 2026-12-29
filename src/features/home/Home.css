@@ -16,9 +16,12 @@
   .hero { flex-direction: column; align-items: flex-start; gap: 20px; min-height: 0; padding: 24px; }
 }   /* no motion (the shared press shrink would also drop its centring) */   /* 12 tiles: two even rows */
 
-/* The hero content swaps when another channel is hovered: a quick crossfade. */
-.hero__inner { display: flex; align-items: center; gap: 36px; min-width: 0; animation: hero-swap var(--motion) both; }
-@keyframes hero-swap { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+/* The hero content swaps when another channel is hovered: a quick crossfade. Only the text slides: the picture and its fade fill the
+   card, and moved along they left a strip of it bare at the left. */
+.hero__inner { display: flex; align-items: center; gap: 36px; min-width: 0; animation: hero-fade var(--motion) both; }
+.hero__inner .hero__text { animation: hero-slide var(--motion) both; }
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-slide { from { transform: translateX(10px); } to { transform: none; } }
 @media (max-width: 700px) { .hero__inner { flex-direction: column; align-items: flex-start; gap: 20px; } }
 
 /* Light theme: the continue-watching card in pale green rather than night blue, with dark text. */
