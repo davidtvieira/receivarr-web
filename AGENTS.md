@@ -128,13 +128,14 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 
 ### Signing in
 
-The page sends the login once per page load. The server signs in to Dispatcharr and answers with a token that lasts 12 hours, in memory. A restart ends the sessions, and the page signs in again by itself.
+The page sends the login once per page load, and stays covered until the answer is in (at most 10 seconds): what the viewer may use is known before anything shows. The server signs in to Dispatcharr and answers with a token that lasts 12 hours, in memory. A restart ends the sessions, and the page signs in again by itself.
 
 **The browser never keeps the password.** On sign-in it sends it once to `/seal`, keeps the pass, and uses the pass wherever the password would go. `app.mjs` opens it before any other code reads the address, so the rest of the server only sees real passwords. The key is in `DATA_DIR/key` and survives a restart. Dispatcharr repeats the password in its account answer, so `proxy.mjs` takes it out. Never send the browser an answer with the password in it.
 
 - The XC password is checked first. A wrong one never reaches Dispatcharr's own login, which has only 3 tries a minute for everybody. One that Dispatcharr refuses is asked about at most twice a minute.
 - After 20 wrong passwords from one address, or 10 for one name, in 5 minutes, unknown logins get 429 for a while. A login that was right before still works, because behind a proxy everyone has the same address.
 - `check: true` is sent only when the viewer signs in, or presses **Refresh** or **Try again**. Without it, a password that was refused before is **not** asked about again.
+- `signedOut: true` means that this server can't open the pass (its key is gone, or it is another server's). The page goes back to signing in.
 - `mismatch: true` means that the XC password is right but Dispatcharr's own login refuses it. The viewer gets in, without recordings and account details, and sees a warning.
 - `retry: true` means that Dispatcharr was limiting logins or didn't answer. The page may ask again later.
 
@@ -229,7 +230,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; Settings clears those when the viewer asks | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
-| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right; with nothing to go back in it only shows progress. A pause counts as behind live, also with local rewind off | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
+| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right; LIVE is said only at the top, and the way back to it shows at the bottom only when behind; with nothing to go back in it only shows progress. A pause counts as behind live, also with local rewind off | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
 | **Multiview** | Up to 9 screens | `app/useMultiview.js`, `features/multiview` |
 | **Casting** | Chromecast and AirPlay, with Dispatcharr only | `features/player/hooks/useCast.js` |
 | **Picture-in-picture, lock screen controls, screen kept awake** | The browser's own abilities | `features/player/hooks` |

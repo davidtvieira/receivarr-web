@@ -1,7 +1,7 @@
 // Portuguese (Portugal) for the interface, keyed by the English text exactly as the app shows it (trimmed).
 // Whole strings only; strings with numbers or names in them are in PT_PATTERNS below.
 export const PT = {
-  'Loading channels…': 'A carregar os canais…', 'Loading the guide…': 'A carregar o guia…', 'Loading logos…': 'A carregar os logótipos…',
+  'Signing in…': 'A iniciar sessão…', 'Loading channels…': 'A carregar os canais…', 'Loading the guide…': 'A carregar o guia…', 'Loading logos…': 'A carregar os logótipos…',
   'Not in the guide now': 'Não está no guia agora', 'Unused categories': 'Categorias sem uso', 'Clear unused': 'Limpar sem uso', 'Clear unused categories': 'Limpar categorias sem uso',
   'All your favourite categories are in the guide.': 'Todas as suas categorias favoritas estão no guia.', 'Unused categories cleared': 'Categorias sem uso limpas',
   'These leave your favourites. The others stay as they are.': 'Estas saem das suas favoritas. As outras ficam como estão.',
@@ -158,7 +158,7 @@ export const PT = {
   'Reset watch counts and categories': 'Repor contagens de visualização e categorias',
 
   // Cards, tiles, rails
-  'Live': 'Direto', 'LIVE': 'DIRETO', 'Programme progress': 'Progresso do programa', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
+  'Live': 'Direto', 'Programme progress': 'Progresso do programa', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
   'Add to favourites': 'Adicionar aos favoritos', 'Remove from favourites': 'Remover dos favoritos', 'Added to favourites': 'Adicionado aos favoritos', 'Removed from favourites': 'Removido dos favoritos',
   'Add / remove favourite': 'Adicionar / remover favorito', 'Playing': 'A dar', 'Channel': 'Canal', 'Channels': 'Canais',
 
