@@ -13,9 +13,9 @@ import { mayWatch, validLogin } from './dispatcharr.mjs';
 import { catchupAddress, streamAddress } from './m3u/index.mjs';
 import { isPlaylistLogin, sourceOf } from './m3u/playlist.mjs';
 import { relayedHere } from './m3u/relay.mjs';
+import { userAgent } from './outside.mjs';
 import { track } from './streams.mjs';
 
-const UA = 'receivarr-web';
 const STALL_MS = 15000;   // a viewer whose connection has not taken data for this long has gone
 const LINGER_MS = 5000;   // after the last viewer leaves: keep ffmpeg this long (a reconnect or a quick channel flip back)
 const CLIENT_MAX_BUF = 16 * 1024 * 1024;   // a viewer this far behind is dropped rather than slowing the others
@@ -163,7 +163,7 @@ export async function transcode(req, res) {
     const from = await upstream(req, inner).catch(() => '');
     if (!from) { res.writeHead(404); return res.end(); }
     if (jobs.has(key)) return transcode(req, res);   // somebody started it meanwhile
-    job = startJob(key, from, UA);
+    job = startJob(key, from, userAgent());
     job.by = by;
   }
   clearTimeout(job.linger); job.linger = null;

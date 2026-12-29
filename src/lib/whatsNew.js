@@ -7,8 +7,8 @@ export const NEWS = [
   'Favourite categories missing from the guide turn grey, and all of them can be cleared.',
   'While the page opens, it says what it is loading.',
 ];
-/** With a playlist, this server fetches everything, so it can say it is another player. */
-export const NEWS_M3U = ['The server can tell your provider it is another player: Settings, Player, User agent.'];
+/** Not where USER_AGENT in .env decides. */
+export const NEWS_AGENT = ['The app can tell servers it is another player: Settings, Player, User agent.'];
 
 /** Whether to show it now. `fresh`: just signed in; with nothing remembered here, that is a first visit. */
 export function newsToShow(fresh) {

@@ -240,7 +240,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Account** | Name, role, subscriptions, streams, Dispatcharr's IP | `features/account` |
 | **Settings** | The Android apps' groups, with one Discard / Save bar | `features/settings` |
 | **Synced settings** | With the companion only | `lib/profile.js`, `lib/profileDiff.js` |
-| **User agent** | In Simple mode: who the server says it is to the provider. The choice travels as a cookie | `lib/agent.js`, `server/outside.mjs` |
+| **User agent** | Who the server says it is, to Dispatcharr or to the provider in Simple mode. Each viewer's choice travels as a cookie; `USER_AGENT` on the server overrides it and hides the setting | `lib/agent.js`, `server/outside.mjs` |
 | **What's new** | Once after an update, and from Settings. Write its lines and version again for each release | `lib/whatsNew.js` |
 | **Themes** | Dark, light or the device's, five accents | `lib/themes.js` |
 | **Install as an app** | Needs HTTPS | `public/manifest.webmanifest`, `public/sw.js` |

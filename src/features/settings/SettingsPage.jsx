@@ -89,8 +89,8 @@ export default function SettingsPage({ cred, onSignOut, theme, onClearRecents, o
         <Setting name="Local rewind" note="Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.">
           <Choice value={localRewind} onPick={pick('localRewind')} options={LOCAL_REWIND.map((v) => [v, v ? v / 60 + ' min' : 'Off'])} />
         </Setting>
-        {config.source === 'm3u' && (
-          <Setting name="User agent" note="Who the server says it is to your provider. Change it only if it refuses.">
+        {config.agent && (
+          <Setting name="User agent" note="Who the app says it is to servers. Change it only if a provider refuses it.">
             <Choice value={agent} onPick={pick('agent')} options={AGENTS} />
             {agent === 'custom' && <input className="sinput" value={agentCustom} onChange={(e) => pick('agentCustom')(e.target.value)} aria-label="User agent" maxLength={300} autoCapitalize="none" spellCheck="false" translate="no" />}
           </Setting>

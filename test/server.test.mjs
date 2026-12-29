@@ -173,3 +173,10 @@ test('after many wrong passwords nobody can go on guessing, and who was right be
   assert.equal((await list('ana', 'secret')).status, 200);
   assert.ok((await (await post('/session', { u: 'ana', p: 'secret' })).json()).token);
 });
+
+test('Dispatcharr is told what the viewer chose, else that it is Receivarr', async () => {
+  const said = async (cookie) => (await fetch(web.url + '/api/agent', { headers: { cookie } })).json();
+  assert.match(await said(''), /^Receivarr\/\d/);
+  assert.equal(await said('x=1; agent=My%20player'), 'My player');
+  assert.equal((await (await get('/config.json')).json()).agent, true);
+});

@@ -7,7 +7,7 @@ import { publicIp } from './dispatcharr.mjs';
 import { isPass, open, openAddress, seal } from './pass.mjs';
 import { proxy, PROXIED } from './proxy.mjs';
 import { recordings } from './recordings/index.mjs';
-import { agentOf, chosenAgent } from './outside.mjs';
+import { agentOf, chosenAgent, userAgent } from './outside.mjs';
 import { json, readBody } from './respond.mjs';
 import { startSession, userOf } from './session.mjs';
 import { serveFile } from './static.mjs';
@@ -31,7 +31,7 @@ async function config(res) {
 
 /** Dispatcharr's version and the one this build is made for. */
 async function about(res) {
-  const v = await fetch(DISPATCHARR.origin + '/api/core/version/', { signal: AbortSignal.timeout(4000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const v = await fetch(DISPATCHARR.origin + '/api/core/version/', { headers: { 'user-agent': userAgent() }, signal: AbortSignal.timeout(4000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   json(res, 200, { dispatcharr: v.version || '', supported: SUPPORTED_DISPATCHARR });
 }
 

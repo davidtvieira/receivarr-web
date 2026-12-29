@@ -10,11 +10,15 @@ import { pipeline, Readable } from 'node:stream';
 import zlib from 'node:zlib';
 import { PRIVATE_SOURCES, USER_AGENT, VERSION } from './config.mjs';
 
-/** The User-Agent the viewer being answered chose in Settings; '' for the server's own. */
+/** The User-Agent the viewer being answered chose in Settings; '' for none. */
 export const chosenAgent = new AsyncLocalStorage();
 
-/** What a request says that is: its cookie, or its address when it comes from this server's own ffmpeg. */
+/** Who this server says it is, to Dispatcharr and to providers: always USER_AGENT when that is set, else what the viewer chose. */
+export const userAgent = () => USER_AGENT || chosenAgent.getStore() || `Receivarr/${VERSION}`;
+
+/** The choice a request brings: its cookie, or its address when it comes from this server's own ffmpeg. */
 export function agentOf(req) {
+  if (USER_AGENT) return '';
   const said = new URL(req.url, 'http://x').searchParams.get('a') || /(?:^|;\s*)agent=([^;]*)/.exec(req.headers.cookie || '')?.[1] || '';
   let agent;
   try { agent = decodeURIComponent(said); } catch { return ''; }
@@ -55,7 +59,7 @@ const DECODERS = { gzip: zlib.createGunzip, 'x-gzip': zlib.createGunzip, deflate
 export async function outside(url, { headers = {}, signal } = {}) {
   let at = new URL(url);
   for (let hops = 0; hops < 6; hops++) {
-    const res = await once(at, { 'user-agent': chosenAgent.getStore() || USER_AGENT || `Receivarr/${VERSION}`, ...headers }, signal);
+    const res = await once(at, { 'user-agent': userAgent(), ...headers }, signal);
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
       res.destroy();
       at = new URL(res.headers.location, at);

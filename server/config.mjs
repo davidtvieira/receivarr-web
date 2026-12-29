@@ -69,6 +69,7 @@ export const CLIENT_CONFIG = {
   cast: { enabled: CAST, baseUrl: env('CAST_BASE_URL', lanAddress()).replace(/\/+$/, '') },
   player: { format: /^hls$/i.test(env('PLAYER', 'mpegts')) ? 'hls' : 'mpegts', startBufferMs: Math.max(0, number('START_BUFFER_MS', 500)), rewindHours: Math.max(0.25, number('REWIND_HOURS', 6)) },
   sources: { dispatcharr: XTREAM, m3u: PLAYLISTS },
+  agent: !USER_AGENT,   // whether each viewer chooses it
   catchup: bool('CATCHUP_ENABLED', true),
   guide: { pastHours: Math.max(1, number('GUIDE_PAST_HOURS', 12)), futureHours: Math.max(3, number('GUIDE_FUTURE_HOURS', 24)) },
   serverDeint: DEINTERLACE_SERVER,

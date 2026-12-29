@@ -1,7 +1,7 @@
 import { getPref } from './prefs.js';
 
-// Who the server says it is when it fetches a playlist, its guide and its channels (Simple mode). The choice goes with
-// every request as a cookie, as video and pictures can't carry anything else. None: the server's own (USER_AGENT, or Receivarr).
+// Who the server says it is to Dispatcharr, or to the provider in Simple mode. The choice goes with every request as a cookie,
+// as video and pictures can't carry anything else. None: Receivarr. With USER_AGENT in .env that is always used, and there is no choice.
 export const AGENTS = [['receivarr', 'Receivarr'], ['vlc', 'VLC'], ['firefox', 'Firefox'], ['custom', 'Custom']];
 const SAID = { vlc: 'VLC/3.0.21 LibVLC/3.0.21', firefox: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' };
 

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { userAgent } from '../outside.mjs';
 import { DISPATCHARR, FFMPEG, LOG, DATA_DIR } from '../config.mjs';
 
 const DIR = path.join(DATA_DIR, 'rec-cache');
@@ -22,7 +23,7 @@ export function prepare(id, token) {
     const tmp = file(id) + '.part';
     const t0 = Date.now();
     await new Promise((ok, fail) => {
-      const ff = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-headers', `Authorization: Bearer ${token}\r\n`,
+      const ff = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-user_agent', userAgent(), '-headers', `Authorization: Bearer ${token}\r\n`,
         '-i', `${DISPATCHARR.origin}/api/channels/recordings/${id}/file/`, '-map', '0:v:0', '-map', '0:a:0?',
         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', '+faststart', '-f', 'mp4', tmp], { stdio: ['ignore', 'ignore', 'pipe'] });
       let err = '';
