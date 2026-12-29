@@ -198,7 +198,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
           </div>
         );
       })()}
-      {channel && <PlayerInfo num={num} channel={channel} replay={replay} isFav={isFav} onToggleFav={onToggleFav} info={info} source={source} onLiveEdge={jumpToEdge} rewoundAt={replay?.rewound || shift.lag ? shift.pos : null} />}
+      {channel && <PlayerInfo num={num} channel={channel} replay={replay} info={info} source={source} onLiveEdge={jumpToEdge} rewoundAt={replay?.rewound || shift.lag ? shift.pos : null} />}
 
       <div className="player__status">
         {status.kind === 'idle' && !channel && <p className="player__note">Pick a channel from the guide.</p>}
@@ -216,7 +216,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
 
       <PlayerControls paused={paused} muted={soundCtl ? soundCtl.muted : audio.muted} volume={audio.volume} onTogglePlay={togglePlay} onToggleMute={toggleMute}
         onVolume={(e) => setVolume(+e.target.value)} onPip={pip.toggle} onMini={onMini && !isFullscreen ? onMini : null} onFullscreen={onFullscreenOverride ? null : toggleFullscreen} onRotate={canRotate ? rotate : null} cast={extra ? null : cast} airplay={extra ? null : airplay} onClose={onClose}
-        fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
+        isFav={isFav} onToggleFav={channel ? onToggleFav : null} fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
         dint={channel ? dint : null} behind={!!channel && (!!replay || shift.lag > 0)} onLive={replay ? onBackToLive : jumpToEdge}>
         {shift.canRewind && <SeekBar bar={shift.bar} live={shift.max} thumb={shift.pos} behind={shift.behind} past={past} dragging={shift.drag != null} onDrag={shift.setDrag} onCommit={commitSeek} />}
         {channel && !extra && !shift.canRewind && shift.bar.programme && <ProgrammeBar bar={shift.bar} at={shift.pos} live={shift.max} past={past} />}

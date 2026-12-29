@@ -8,10 +8,6 @@
 /* Channel info over the top of the video */
 .pinfo { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 12px; padding: 10px 10px 28px 14px; background: linear-gradient(rgba(11, 11, 13,.8), transparent); opacity: 0; transition: opacity var(--motion); }
 .pinfo__text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
-.pinfo__actions { display: flex; align-items: center; gap: 6px; flex: none; }
-.pinfo__actions .btn--icon { color: #fbfbfc; }
-.pinfo__actions .btn:not(.btn--icon) { background: rgba(11, 11, 13,.55); }
-.pinfo__actions [aria-pressed=true] { color: var(--fav); }
 
 .player__status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); font-size: 16px; pointer-events: none; }
 
@@ -90,14 +86,13 @@
 .pinfo__tag { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; background: #e5484d; color: #fbfbfc; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .pinfo__tag.is-replay { background: var(--accent); }
 .pinfo__title { min-width: 0; margin: 0; font-size: clamp(17px, 2vw, 24px); font-weight: 700; line-height: 1.2; color: #fbfbfc; text-shadow: 0 1px 8px rgba(11, 11, 13,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pinfo__actions .btn--icon { color: #fbfbfc; border-radius: 50%; }
-.pinfo__actions [aria-pressed=true] { color: var(--fav); }
 
 /* Bottom bar */
 .controls { padding: 48px 14px 10px; background: linear-gradient(transparent, rgba(11, 11, 13,.35) 45%, rgba(11, 11, 13,.75)); transition: opacity var(--motion); }
 .controls__row { gap: 2px; }
 .controls .btn--icon { color: #fbfbfc; border-radius: 50%; }
 .controls .btn--icon:hover { background: rgba(250, 250, 250,.14); }
+.controls .btn--icon[aria-pressed=true] { color: var(--fav); }
 
 /* Volume: the slider slides open next to the speaker on hover or focus. */
 .controls__vol { display: flex; align-items: center; }
@@ -192,7 +187,6 @@
   .pinfo__text { gap: 8px; }
   .pinfo__catchup { display: none; }
   .pinfo__tech { display: none; }
-  .pinfo__actions .btn--icon { width: 32px; height: 32px; }
   .player__center { gap: 32px; }
   .player__play { width: 52px; height: 52px; }
   .player__play svg { width: 30px; height: 30px; }
@@ -210,7 +204,7 @@
   .trackmenu__panel { max-height: calc(56.25cqw - 52px); min-width: 170px; padding: 4px; }
   .trackmenu__hint { display: none; }
 }
-.player__debug { left: auto; right: 10px; top: 56px; transform: none; max-width: 45%; text-align: right; }   /* top right, under the favourite star */
+.player__debug { left: auto; right: 10px; top: 56px; transform: none; max-width: 45%; text-align: right; }   /* top right */
 
 /* Fullscreen always shows the whole picture: Fill (which crops) acts as Fit there. */
 .player:fullscreen.fit-fill .player__video { object-fit: contain; }

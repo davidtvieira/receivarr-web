@@ -308,6 +308,10 @@ test('the seek bar is as long as the programme, and stops at live', async ({ pag
   expect(max - min).toBe(3600e3);
   expect(+(await bar.inputValue())).toBeLessThanOrEqual(Date.now());
   await expect(page.locator('.seek__time')).toHaveCount(2);
+  // The favourite star is with the other buttons, under the picture.
+  const controls = page.locator('.player .controls');
+  await controls.getByRole('button', { name: 'Add to favourites' }).click();
+  await expect(controls.getByRole('button', { name: 'Remove from favourites' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('with no catch-up and local rewind off, the bar only shows how far the programme has got', async ({ page }) => {

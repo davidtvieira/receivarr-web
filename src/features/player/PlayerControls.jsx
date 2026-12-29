@@ -1,13 +1,13 @@
 import Button from '../../components/ui/Button.jsx';
-import { AirPlay, AspectIcon, CastIcon, Close, Fullscreen, Muted, Rotate, Volume, MiniPlayer } from '../../components/ui/Icons.jsx';
+import { AirPlay, AspectIcon, CastIcon, Close, Fullscreen, Muted, Rotate, Star, StarFilled, Volume, MiniPlayer } from '../../components/ui/Icons.jsx';
 import DeintMenu from './DeintMenu.jsx';
 import TrackMenu from './TrackMenu.jsx';
 
 const FIT_LABEL = { fit: 'Fit', fill: 'Fill', stretch: 'Stretch' };
 
 // The bar along the bottom: the seek bar (children) on top, then play, sound and the way back to live on the left,
-// and the picture tools on the right. Icons only; names are in the tooltips.
-export default function PlayerControls({ paused, muted, volume, onTogglePlay, onToggleMute, onVolume, onPip, onMini, onFullscreen, onRotate, cast, airplay, fit, onFit, tracks, onTrack, behind, onLive, dint, onClose, children }) {
+// and the favourite star and the picture tools on the right. Icons only; names are in the tooltips.
+export default function PlayerControls({ paused, muted, volume, onTogglePlay, onToggleMute, onVolume, onPip, onMini, onFullscreen, onRotate, cast, airplay, isFav, onToggleFav, fit, onFit, tracks, onTrack, behind, onLive, dint, onClose, children }) {
   const level = muted ? 0 : volume;
   return (
     <div className="controls">
@@ -24,6 +24,8 @@ export default function PlayerControls({ paused, muted, volume, onTogglePlay, on
           </button>
         )}
         <span className="controls__spacer" />
+        {onToggleFav && <Button variant="icon" onClick={onToggleFav} aria-pressed={isFav} aria-label={isFav ? 'Remove from favourites' : 'Add to favourites'}
+          title={isFav ? 'Remove from favourites (S)' : 'Add to favourites (S)'} icon={isFav ? <StarFilled /> : <Star />} />}
         {(tracks?.audio.length > 1 || tracks?.text.length > 0) && <TrackMenu tracks={tracks} onPick={onTrack} />}
         {dint && <DeintMenu mode={dint.mode} onMode={dint.setMode} server={dint.server} />}
         <Button variant="icon" onClick={onFit} aria-label={'Picture size: ' + FIT_LABEL[fit] + '. Change'} title={'Picture size: ' + FIT_LABEL[fit] + ' (A)'} icon={<AspectIcon />} />
