@@ -127,6 +127,8 @@ Each viewer's own choices are in the app's Settings.
 
 **The guide** is fetched from Dispatcharr every 2 hours (`EPG_TTL_HOURS`), or at once with **Refresh now**. How often Dispatcharr updates it is set there, in **M3U & EPG Manager**. In Simple mode, choose how often in Settings.
 
+**If your provider refuses the app** in Simple mode, Settings can make the server say it is VLC, Firefox or a name of your own (**User agent**).
+
 **Away from home**, use a VPN such as Tailscale, or a reverse proxy with HTTPS. Never expose Dispatcharr on an open port.
 
 ## Recommended setup
