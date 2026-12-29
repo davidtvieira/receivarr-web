@@ -308,6 +308,18 @@ test('the seek bar is as long as the programme, and stops at live', async ({ pag
   expect(max - min).toBe(3600e3);
   expect(+(await bar.inputValue())).toBeLessThanOrEqual(Date.now());
   await expect(page.locator('.seek__time')).toHaveCount(2);
+  // Gone back in, it is behind live and not a replay, on the picture and in the card under it.
+  await bar.focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('.pinfo__tag')).toHaveText('Not live');
+  await expect(page.locator('.about .pm__state')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to live' }).click();
+  await expect(page.locator('.pinfo__tag')).toHaveText('Live');
+  // Full screen says what is on, as nothing around the picture does.
+  await expect(page.locator('.controls__prog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fullscreen' }).click();
+  await expect(page.locator('.controls__prog')).toContainText('Cup Derby');
+  await page.evaluate(() => document.exitFullscreen());
   // The favourite star is with the other buttons, under the picture.
   const controls = page.locator('.player .controls');
   await controls.getByRole('button', { name: 'Add to favourites' }).click();
