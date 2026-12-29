@@ -1,7 +1,7 @@
 // The viewer's session with this app's server for Dispatcharr's web API (server/session.mjs). The server logs in to
 // Dispatcharr with the same name and password as the Xtream login; Dispatcharr says what this person may use there.
 // Asked once per page load and shared: { token, level: 0 | 1 | 10, dvr: 'none' | 'view' | 'manage', account }, token null = no web login
-// (mismatch: because the Dispatcharr password is not the XC one).
+// (mismatch: because the Dispatcharr password is not the XC one; signedOut: the server can't open the saved pass).
 /** On window: the account page asked again, so what this viewer may use can have changed. */
 export const SESSION_EVENT = 'receivarr:session';
 
@@ -18,7 +18,7 @@ export function apiSession(cred, fresh, wait = true) {
     .then((s) => (s.retry && wait && n < 6 ? new Promise((ok) => setTimeout(() => ok(ask(n + 1)), 10000)) : s));
   const promise = ask(0)
     .then((s) => {
-      const out = { uncertain: !s.token && !!s.retry, token: s.token || null, level: s.level ?? 0, dvr: s.token ? s.dvr || 'none' : 'none', account: s.account || null, mismatch: !s.token && !!s.mismatch };
+      const out = { uncertain: !s.token && !!s.retry, token: s.token || null, level: s.level ?? 0, dvr: s.token ? s.dvr || 'none' : 'none', account: s.account || null, mismatch: !s.token && !!s.mismatch, signedOut: !!s.signedOut };
       if (out.uncertain && current?.promise === promise) current = null;   // not an answer: ask again next time
       return out;
     });

@@ -40,6 +40,7 @@ import { cache } from '../lib/cache.js';
 import { notify, notifyError } from '../lib/notify.js';
 import { onNow } from '../lib/programmes.js';
 import { useToast } from './useToast.js';
+import { useAccountKnown } from './useAccountKnown.js';
 import { useViewing } from './useViewing.js';
 import { resyncProfile, syncProfile } from '../lib/profile.js';
 import LoadingText from './LoadingText.jsx';
@@ -64,14 +65,15 @@ export default function Shell({ cred, fresh, onSignOut }) {
   // data
   const { channels, groups, error, ready: channelsReady, refresh: refreshChannels } = useChannels(cred, onSignOut);
   const epg = useEpg(cred, onSignOut, channels);
-  // The app is covered until the channels and the whole guide are in; only at the start (later refreshes are silent).
+  const known = useAccountKnown(cred, onSignOut);
+  // The app is covered until the account is known and the channels and the whole guide are in; only at the start (later refreshes are silent).
   // A server that never answers does not keep it covered for good.
   const [loading, setLoading] = useState(true);
-  const loadedAll = channelsReady && (!channels.length || epg.loaded);
+  const guideReady = channelsReady && (!channels.length || epg.loaded), loadedAll = guideReady && known;
   // The bar under the logo, as on Android: a step for the channels and one for the guide, then logo by logo.
   const [logos, setLogos] = useState(0);
   const progress = !loading ? 1 : loadedAll ? 0.7 + 0.3 * logos : channelsReady ? 0.4 : 0.1;
-  const step = !channelsReady ? 'Loading channels…' : !loadedAll ? 'Loading the guide…' : 'Loading logos…';
+  const step = !channelsReady ? 'Loading channels…' : !guideReady ? 'Loading the guide…' : !known ? 'Signing in…' : 'Loading logos…';
   useEffect(() => {
     if (!loadedAll || !loading) return undefined;
     if (epg.saved) { preloadImages(channels.map((c) => c.icon)); setLoading(false); return undefined; }

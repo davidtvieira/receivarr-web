@@ -190,6 +190,40 @@ test('a second visit opens from the saved copy without waiting for the server', 
   await expect(page.getByTitle('Sport Arena', { exact: true })).toBeVisible();
 });
 
+test('the app opens once it knows what the viewer may use', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { delete localStorage['u:ana:dvr']; });   // as if it had never been told
+  let answer;
+  await page.route('**/session', async (r) => { await new Promise((ok) => { answer = ok; }); await r.continue(); });
+  await page.reload();
+  await expect.poll(() => !!answer).toBe(true);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.app__loading')).toHaveCount(1);
+  answer();
+  await opened(page);
+  expect(await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Recordings' }).count()).toBe(1);
+});
+
+test('a saved sign-in the server cannot open goes back to signing in', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { const c = JSON.parse(localStorage.cred); localStorage.cred = JSON.stringify({ ...c, p: 's1.' + 'A'.repeat(60) }); });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+});
+
+test('the big card’s picture stays put while its content changes', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  const moved = await page.evaluate(() => {
+    const inner = document.querySelector('.hero__inner');
+    inner.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
+    return inner.getBoundingClientRect().left - document.querySelector('.hero').getBoundingClientRect().left;
+  });
+  expect(moved).toBe(0);
+});
+
 test('a favourite is kept', async ({ page }) => {
   await signIn(page);
   await opened(page);
