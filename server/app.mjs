@@ -7,6 +7,7 @@ import { publicIp } from './dispatcharr.mjs';
 import { isPass, open, openAddress, seal } from './pass.mjs';
 import { proxy, PROXIED } from './proxy.mjs';
 import { recordings } from './recordings/index.mjs';
+import { agentOf, chosenAgent } from './outside.mjs';
 import { json, readBody } from './respond.mjs';
 import { startSession, userOf } from './session.mjs';
 import { serveFile } from './static.mjs';
@@ -82,7 +83,7 @@ export function handler(req, res) {
   if (!URL.canParse(req.url, 'http://x')) return json(res, 400, { error: 'Bad address' });
   try {
     if (!openAddress(req)) return json(res, 401, { error: 'Not signed in' });   // sealed by another server, or with an old key
-    dispatch(req, res)?.catch?.(fail);
+    chosenAgent.run(agentOf(req), () => dispatch(req, res)?.catch?.(fail));
   } catch (e) {
     fail(e);
   }

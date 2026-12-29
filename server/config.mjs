@@ -24,7 +24,9 @@ export const WEB_DIR = path.resolve(env('WEB_DIR', path.join(HERE, '..', 'dist')
 /** The key that opens the browsers' passes (pass.mjs), and recordings being converted for a browser. Nothing else is written. */
 export const DATA_DIR = path.resolve(env('DATA_DIR', path.join(os.tmpdir(), 'receivarr-web')));
 /** The Dispatcharr releases this build is made for. */
-export const SUPPORTED_DISPATCHARR = JSON.parse(readFileSync(path.join(HERE, '..', 'package.json'), 'utf8')).dispatcharr || '';
+const about = JSON.parse(readFileSync(path.join(HERE, '..', 'package.json'), 'utf8'));
+export const SUPPORTED_DISPATCHARR = about.dispatcharr || '';
+export const VERSION = about.version;
 /** Sent to Dispatcharr on proxied requests; empty: the browser's own. */
 export const USER_AGENT = env('USER_AGENT', '');
 /** Simple mode: may a viewer's playlist, guide or channels be on this machine's own network? */

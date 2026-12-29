@@ -1,13 +1,25 @@
 // Asking the rest of the web for something a viewer or a playlist names (Simple mode): never this machine or the home network,
 // unless PRIVATE_SOURCES says so. The name is looked up and the address behind it is checked as each connection is made,
 // redirects too, so a public name that leads home doesn't help.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import dns from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import { pipeline, Readable } from 'node:stream';
 import zlib from 'node:zlib';
-import { PRIVATE_SOURCES, USER_AGENT } from './config.mjs';
+import { PRIVATE_SOURCES, USER_AGENT, VERSION } from './config.mjs';
+
+/** The User-Agent the viewer being answered chose in Settings; '' for the server's own. */
+export const chosenAgent = new AsyncLocalStorage();
+
+/** What a request says that is: its cookie, or its address when it comes from this server's own ffmpeg. */
+export function agentOf(req) {
+  const said = new URL(req.url, 'http://x').searchParams.get('a') || /(?:^|;\s*)agent=([^;]*)/.exec(req.headers.cookie || '')?.[1] || '';
+  let agent;
+  try { agent = decodeURIComponent(said); } catch { return ''; }
+  return /^[\x20-\x7e]{1,300}$/.test(agent) ? agent : '';
+}
 
 const home = new net.BlockList();
 for (const [address, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
@@ -43,7 +55,7 @@ const DECODERS = { gzip: zlib.createGunzip, 'x-gzip': zlib.createGunzip, deflate
 export async function outside(url, { headers = {}, signal } = {}) {
   let at = new URL(url);
   for (let hops = 0; hops < 6; hops++) {
-    const res = await once(at, { 'user-agent': USER_AGENT || 'Mozilla/5.0', ...headers }, signal);
+    const res = await once(at, { 'user-agent': chosenAgent.getStore() || USER_AGENT || `Receivarr/${VERSION}`, ...headers }, signal);
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
       res.destroy();
       at = new URL(res.headers.location, at);
