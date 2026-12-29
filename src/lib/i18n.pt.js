@@ -300,7 +300,7 @@ export const PT = {
   'The report has the app and server state, this browser, the saved settings and the log; passwords are blanked.': 'O relatório tem o estado da aplicação e do servidor, este navegador, as definições guardadas e o registo; as palavras-passe são apagadas.',
   // Added 2026-12-13 (review of every screen): sidebar, toasts, player errors, recordings, server errors, debug, themes
   'Debug mode is on (DEBUG=true in .env)': 'O modo de debug está ligado (DEBUG=true no .env)',
-  'Stop every stream': 'Parar todas as transmissões', 'Rewound': 'Recuado', 'Local rewind': 'Recuo local', 'Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.': 'Guarda os últimos minutos da emissão neste navegador, para recuar em qualquer canal. Com débitos altos guarda menos.', 'Replay available': 'Replay disponível',
+  'Stop every stream': 'Parar todas as transmissões', 'Not live': 'Diferido', 'Local rewind': 'Recuo local', 'Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.': 'Guarda os últimos minutos da emissão neste navegador, para recuar em qualquer canal. Com débitos altos guarda menos.', 'Replay available': 'Replay disponível',
   'All': 'Tudo', 'Errors': 'Erros', 'Warnings': 'Avisos', 'Network': 'Rede', 'Notes': 'Notas',
   'Watch counts and categories cleared (reload to see)': 'Contagens de visualização e categorias limpas (recarregue para ver)',
   'Big card': 'Cartão grande', '(pickHero.js score)': '(pontuação do pickHero.js)', 'none (Welcome)': 'nenhum (Boas-vindas)',

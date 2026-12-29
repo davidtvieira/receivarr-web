@@ -3,7 +3,7 @@ import { fmt } from '../../lib/format.js';
 
 // A thin scrub bar over the bottom of the picture (it thickens on hover). Dragging moves back in time; letting go jumps there.
 // `bar` is what it covers (barSpan); past live there is nothing to watch yet, so the thumb stops there.
-export default function SeekBar({ bar, live, thumb, behind, onDrag, onCommit }) {
+export default function SeekBar({ bar, live, thumb, behind, past, dragging, onDrag, onCommit }) {
   // The press under way: the value it has reached. Kept here, not in state, so letting go acts on
   // what the slider really showed, and a change outside a press is applied at once instead of leaving the thumb held.
   const press = useRef(null);
@@ -31,19 +31,27 @@ export default function SeekBar({ bar, live, thumb, behind, onDrag, onCommit }) 
         aria-label="Go back in time" aria-valuetext={behind > 0 ? `${behind} minutes behind live` : 'Live'}
         onPointerDown={start} onKeyDown={start} onChange={change}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyUp={release} onBlur={release} />
-      <span className="seek__time">{programme ? fmt(to) : 'LIVE'}</span>
+      <span className="seek__time">{past && programme ? fmt(dragging ? p : to) : endLabel(live - thumb, programme && to)}</span>
     </div>
   );
 }
 
+// What the right end says: how far behind live the picture is (ms), or, live, when the programme ends. A past programme (`past`)
+// is not behind live: its end, or where the thumb is.
+function endLabel(ms, end) {
+  if (ms >= 59500) return '−' + span(ms / 60000);
+  if (ms >= 1000) return `−${Math.round(ms / 1000)} s`;
+  return end ? fmt(end) : 'LIVE';
+}
+
 // Nothing to go back in: only how far the programme has got.
-export function ProgrammeBar({ bar: { from, to }, at }) {
+export function ProgrammeBar({ bar: { from, to }, at, live, past }) {
   const got = Math.min(100, Math.max(0, ((at - from) / (to - from)) * 100));
   return (
     <div className="seek">
       <span className="seek__time">{fmt(from)}</span>
       <div className="seek__still" role="progressbar" aria-label="Programme progress" aria-valuenow={Math.round(got)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: got + '%' }} /></div>
-      <span className="seek__time">{fmt(to)}</span>
+      <span className="seek__time">{past ? fmt(to) : endLabel(live - at, to)}</span>
     </div>
   );
 }
@@ -52,11 +60,4 @@ export function ProgrammeBar({ bar: { from, to }, at }) {
 function span(minutes) {
   const m = Math.max(1, Math.round(minutes)), rest = m % 60;
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${rest ? ` ${rest} min` : ''}`;
-}
-
-// What the time pill says: LIVE, or the clock time and how far behind (lag: the same in seconds).
-export function seekLabel(behind, pos, fmt, lag = 0) {
-  if (lag >= 1 && lag < 60) return `${fmt(pos)} · −${Math.round(lag)} s`;
-  if (behind <= 0) return 'LIVE';
-  return `${fmt(pos)} · −${span(behind)}`;
 }
