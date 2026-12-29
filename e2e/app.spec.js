@@ -242,20 +242,25 @@ test('Home shows both rows whole, with nothing to scroll', async ({ page }) => {
   }
 });
 
-test('a favourite category the guide no longer has stays, and all can be cleared', async ({ page }) => {
+test('a favourite category the guide no longer has turns grey, and Settings clears only those', async ({ page }) => {
   await signIn(page);
   await opened(page);
-  await page.evaluate(() => { localStorage['u:ana:favCats'] = JSON.stringify(['Curling']); });
+  await page.evaluate(() => { localStorage['u:ana:favCats'] = JSON.stringify(['Curling', 'Football']); });
   await page.reload();
   await opened(page);
   await go(page, 'Explore');
   await page.getByRole('button', { name: 'Favourite categories' }).click();
   const picker = page.getByRole('dialog', { name: 'Favourite categories' });
+  await expect(picker.locator('.is-missing')).toHaveCount(1);
   await expect(picker.locator('.is-missing')).toContainText('Not in the guide now');
-  await picker.getByRole('button', { name: 'Clear categories' }).click();
-  await page.getByRole('dialog', { name: 'Clear categories' }).getByRole('button', { name: 'Clear categories' }).click();
-  await expect(picker).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage['u:ana:favCats'])).toBe('[]');
+  await picker.getByRole('button', { name: 'Cancel' }).click();
+  await go(page, 'Settings');
+  await page.getByRole('button', { name: 'Clear unused' }).click();
+  const ask = page.getByRole('dialog', { name: 'Clear unused categories' });
+  await expect(ask).toContainText('Curling');
+  await ask.getByRole('button', { name: 'Clear unused' }).click();
+  await expect(page.getByRole('button', { name: 'Clear unused' })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage['u:ana:favCats'])).toBe('["Football"]');
 });
 
 test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {

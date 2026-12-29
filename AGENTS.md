@@ -226,7 +226,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Explore** | A row per category for the next 3 hours | `features/explore/rows.js` |
 | **TV guide** | A timeline with search, group and favourites filters | `features/guide` |
 | **Search** | Channels, on now, coming up, earlier | `features/search` |
-| **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; only the viewer removes one | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
+| **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; Settings clears those when the viewer asks | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
 | **Catch-up and rewind** | From the start, from a time, or a few steps back | `features/player/hooks/useTimeshift.js` |

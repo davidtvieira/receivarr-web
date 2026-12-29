@@ -4,7 +4,7 @@ import { LS } from './storage.js';
 export const NEWS_VERSION = '0.1.2';
 export const NEWS = [
   'The bar under the picture shows how far you are from live.',
-  'Favourite categories missing from the guide turn grey, and all of them can be cleared.',
+  'Favourite categories missing from the guide turn grey, and Settings can clear them.',
   'While the page opens, it says what it is loading.',
 ];
 /** Not where USER_AGENT in .env decides. */

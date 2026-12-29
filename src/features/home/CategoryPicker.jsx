@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import Button, { CancelButton } from '../../components/ui/Button.jsx';
 import { fold } from '../../lib/format.js';
-import { Check, ChevronDown, ChevronUp, Close, Search as SearchIcon, Star, Trash } from '../../components/ui/Icons.jsx';
+import { guideCategories, unusedCategories } from '../../lib/categories.js';
+import { Check, ChevronDown, ChevronUp, Close, Search as SearchIcon, Star } from '../../components/ui/Icons.jsx';
 
 const title = (k) => k[0].toUpperCase() + k.slice(1);   // as Explore's rows show them
 
@@ -14,18 +15,9 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
   const [draft, setDraft] = useState(() => [...chosen]);
   const drag = useRef(null), [dragging, setDragging] = useState(null);   // drag: the index being dragged (follows it as the list reorders); dragging: its name
   // Every category in the guide, with how many programmes carry it (the most common first).
-  const all = useMemo(() => {
-    const n = new Map();   // lower case → [as the guide first spells it, how many]
-    for (const c of channels) for (const p of progsFor(c.id)) for (const k of p.categories || []) {
-      const v = k.trim(), low = v.toLowerCase();
-      if (v) n.set(low, [n.get(low)?.[0] || v, (n.get(low)?.[1] || 0) + 1]);
-    }
-    return [...n.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [channels, progsFor]);
-  // Chosen, but nothing in the guide has it now: grey, never removed, as it can come back.
-  const there = new Set(all.map(([k]) => k.toLowerCase()));
-  const missing = (k) => all.length > 0 && !there.has(k.trim().toLowerCase());
-  const [clearing, setClearing] = useState(false);
+  const all = useMemo(() => guideCategories(channels, progsFor), [channels, progsFor]);
+  // Chosen, but nothing in the guide has it now: grey. Settings removes them, when the viewer asks.
+  const unused = new Set(unusedCategories(draft, all)), missing = (k) => unused.has(k);
   const set = new Set(draft.map((k) => k.toLowerCase()));
   const needle = fold(q.trim());
   const shown = all.filter(([k]) => !set.has(k.toLowerCase()) && (!needle || fold(k).includes(needle)));   // the chosen ones live in the list above, not here
@@ -76,17 +68,10 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
         </div>
 
         <div className="catpick__actions">
-          {chosen.length > 0 && <Button variant="danger" className="catpick__clear" onClick={() => setClearing(true)} icon={<Trash size={16} />}>Clear categories</Button>}
           <CancelButton onClick={onClose} />
           <Button variant="action" disabled={!changed} onClick={() => { onChange(draft); onClose(); }} icon={<Check size={16} />}>Save</Button>
         </div>
       </div>
-      {clearing && (
-        <Modal title="Clear categories" onClose={() => setClearing(false)}>
-          <p>Removes all your favourite categories, also the grey ones.</p>
-          <div className="sactions"><CancelButton onClick={() => setClearing(false)} /><Button variant="danger" onClick={() => { onChange([]); onClose(); }} icon={<Trash size={16} />}>Clear categories</Button></div>
-        </Modal>
-      )}
     </Modal>
   );
 }

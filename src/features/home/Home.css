@@ -171,7 +171,6 @@
 /* Chosen, but not in the guide now */
 .catpick__item.is-missing .catpick__pos, .catpick__item.is-missing .catpick__name { opacity: .45; }
 .catpick__name small { margin-left: 8px; color: var(--muted); }
-.catpick__clear { margin-right: auto; }
 .catpick__item { transition: box-shadow var(--motion), border-color var(--motion), background var(--motion); }
 .catpick__item.is-dragging { border: 2px dashed var(--accent); background: var(--accent-soft); box-shadow: 0 6px 18px rgba(11, 11, 13, .14); }
 .catpick__item.is-dragging .catpick__name { color: var(--accent); font-weight: 700; }

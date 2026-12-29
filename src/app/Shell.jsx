@@ -188,7 +188,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
     else if (section === 'recs' && recs.enabled) page = <RecordingsPage recs={recs} cred={cred} byId={view.byId} now={now} onPick={watch} />;
     else if (section === 'search') page = <SearchPage {...common} onToggleFav={toggleFav} user={cred.u} q={searchQ} setQ={setSearchQ} />;
     else if (section === 'account' && config.source !== 'm3u') page = <AccountPage cred={cred} recordingNow={recordingNow} taken={recs.taken} onSignOut={signOut} />;
-    else if (section === 'settings' || section === 'account') page = <SettingsPage cred={cred} onSignOut={signOut} theme={theme} onClearRecents={recents.clear} channels={channels} fetched={epg.fetched} onRefresh={() => Promise.all([refreshChannels(), epg.refresh()]).then(([, updated]) => updated)} onKeys={() => setHelp('keys')} onAbout={() => setHelp('about')} onNews={() => setNews(true)} />;
+    else if (section === 'settings' || section === 'account') page = <SettingsPage cred={cred} onSignOut={signOut} theme={theme} onClearRecents={recents.clear} channels={channels} progsFor={epg.progsFor} favCats={recents.favCats} onFavCats={recents.setFavCats} fetched={epg.fetched} onRefresh={() => Promise.all([refreshChannels(), epg.refresh()]).then(([, updated]) => updated)} onKeys={() => setHelp('keys')} onAbout={() => setHelp('about')} onNews={() => setNews(true)} />;
   }
   // Mini player: in Multiview it shows only the lead tile (pip: the big one, else the one heard; Watch.css); its title is that tile's channel, with the other
   // channels still streaming under it (+ News 24, Sport One). X stops everything.
