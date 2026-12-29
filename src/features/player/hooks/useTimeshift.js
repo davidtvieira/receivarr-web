@@ -46,8 +46,8 @@ export function useTimeshift({ video, channel, replay, played, progs }) {
   const heldFrom = kept ? max - kept : null;   // from here on, this browser has the picture itself
   const at = replay ? Math.min(replay.s + played * 1000, max) : max - lag * 1000;   // the picture on screen
   const pos = drag ?? at;
-  const span = barSpan({ progs, archive, pos: at, live: max, windowMs });
-  const bar = span.programme ? span : barSpan({ archive, pos: at, live: max, windowMs: liveWindow });
+  const span = barSpan({ progs, pos: at, live: max, windowMs });
+  const bar = span.programme ? span : barSpan({ pos: at, live: max, windowMs: liveWindow });
   const behind = lag && drag == null ? Math.max(1, Math.round(lag / 60)) : Math.round((max - pos) / 60000);
   return { canRewind, localOnly, local, lag, base: held?.base || 0, heldFrom, min, max, bar, pos, behind, drag, setDrag };
 }
