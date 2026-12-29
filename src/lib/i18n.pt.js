@@ -1,6 +1,17 @@
 // Portuguese (Portugal) for the interface, keyed by the English text exactly as the app shows it (trimmed).
 // Whole strings only; strings with numbers or names in them are in PT_PATTERNS below.
 export const PT = {
+  'Loading channels…': 'A carregar os canais…', 'Loading the guide…': 'A carregar o guia…', 'Loading logos…': 'A carregar os logótipos…',
+  'Not in the guide now': 'Não está no guia agora', 'Unused categories': 'Categorias sem uso', 'Clear unused': 'Limpar sem uso', 'Clear unused categories': 'Limpar categorias sem uso',
+  'All your favourite categories are in the guide.': 'Todas as suas categorias favoritas estão no guia.', 'Unused categories cleared': 'Categorias sem uso limpas',
+  'These leave your favourites. The others stay as they are.': 'Estas saem das suas favoritas. As outras ficam como estão.',
+  'User agent': 'User agent', 'Custom': 'Personalizado',
+  'Who the app says it is to servers. Change it only if a provider refuses it.': 'Como a app se apresenta aos servidores. Mude só se um fornecedor a recusar.',
+  'What’s new': 'Novidades', 'What changed in this version': 'O que mudou nesta versão',
+  'The bar under the picture is as long as the programme, and shows how far you are from live.': 'A barra por baixo da imagem tem a duração do programa e mostra a que distância está do direto.',
+  'Favourite categories missing from the guide turn grey, and Settings can clear them.': 'As categorias favoritas que não estão no guia ficam cinzentas, e pode limpá-las nas Definições.',
+  'While the page opens, it says what it is loading.': 'Enquanto a página abre, diz o que está a carregar.',
+  'The app can tell servers it is another player: Settings, Player, User agent.': 'A app pode apresentar-se aos servidores como outro leitor: Definições, Leitor, User agent.',
   'Next ·': 'A seguir ·',
   'Sign-in mode': 'Modo de entrada',
   'How far the player’s buttons and Left / Right jump.': 'Quanto saltam os botões do leitor e Esquerda / Direita.',
@@ -147,7 +158,7 @@ export const PT = {
   'Reset watch counts and categories': 'Repor contagens de visualização e categorias',
 
   // Cards, tiles, rails
-  'Live': 'Direto', 'LIVE': 'DIRETO', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
+  'Live': 'Direto', 'LIVE': 'DIRETO', 'Programme progress': 'Progresso do programa', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
   'Add to favourites': 'Adicionar aos favoritos', 'Remove from favourites': 'Remover dos favoritos', 'Added to favourites': 'Adicionado aos favoritos', 'Removed from favourites': 'Removido dos favoritos',
   'Add / remove favourite': 'Adicionar / remover favorito', 'Playing': 'A dar', 'Channel': 'Canal', 'Channels': 'Canais',
 
@@ -289,7 +300,7 @@ export const PT = {
   'The report has the app and server state, this browser, the saved settings and the log; passwords are blanked.': 'O relatório tem o estado da aplicação e do servidor, este navegador, as definições guardadas e o registo; as palavras-passe são apagadas.',
   // Added 2026-12-13 (review of every screen): sidebar, toasts, player errors, recordings, server errors, debug, themes
   'Debug mode is on (DEBUG=true in .env)': 'O modo de debug está ligado (DEBUG=true no .env)',
-  'Stop every stream': 'Parar todas as transmissões', 'Rewound': 'Recuado', 'Local rewind': 'Recuo local', 'Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.': 'Guarda os últimos minutos da emissão neste navegador, para recuar em qualquer canal. Com débitos altos guarda menos.', 'Replay available': 'Replay disponível',
+  'Stop every stream': 'Parar todas as transmissões', 'Not live': 'Diferido', 'Local rewind': 'Recuo local', 'Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.': 'Guarda os últimos minutos da emissão neste navegador, para recuar em qualquer canal. Com débitos altos guarda menos.', 'Replay available': 'Replay disponível',
   'All': 'Tudo', 'Errors': 'Erros', 'Warnings': 'Avisos', 'Network': 'Rede', 'Notes': 'Notas',
   'Watch counts and categories cleared (reload to see)': 'Contagens de visualização e categorias limpas (recarregue para ver)',
   'Big card': 'Cartão grande', '(pickHero.js score)': '(pontuação do pickHero.js)', 'none (Welcome)': 'nenhum (Boas-vindas)',
@@ -346,6 +357,8 @@ export const ptPatterns = (tr) => [
   [/^Add (.+) to favourites$/, 'Adicionar $1 aos favoritos'], [/^Remove (.+) from favourites$/, 'Remover $1 dos favoritos'],
   [/^(\d+) h (\d+) min$/, '$1 h $2 min'],
   [/^Built (.+) \(UTC\)\. If this looks old, hard-refresh\.$/, 'Compilado $1 (UTC). Se parecer antigo, force a atualização da página.'],
+  [/^Favourite categories that are not in the guide now: (\d+)$/, 'Categorias favoritas que não estão no guia agora: $1'],
+  [/^What’s new in (.+)$/, 'Novidades da versão $1'],
   [/^Built (.+) UTC$/, 'Compilado $1 UTC'],
   [/^Watching (\d+) of (\d+) streams allowed at once$/, 'A assistir a $1 de $2 transmissões permitidas em simultâneo'],
   [/^Watching (\d+) of (\d+)$/, 'A assistir a $1 de $2'],

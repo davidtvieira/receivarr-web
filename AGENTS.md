@@ -226,10 +226,10 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Explore** | A row per category for the next 3 hours | `features/explore/rows.js` |
 | **TV guide** | A timeline with search, group and favourites filters | `features/guide` |
 | **Search** | Channels, on now, coming up, earlier | `features/search` |
-| **Favourites** | Channels, and categories in order | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
+| **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; Settings clears those when the viewer asks | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
-| **Catch-up and rewind** | From the start, from a time, or a few steps back | `features/player/hooks/useTimeshift.js` |
+| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right; with nothing to go back in it only shows progress. A pause counts as behind live, also with local rewind off | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
 | **Multiview** | Up to 9 screens | `app/useMultiview.js`, `features/multiview` |
 | **Casting** | Chromecast and AirPlay, with Dispatcharr only | `features/player/hooks/useCast.js` |
 | **Picture-in-picture, lock screen controls, screen kept awake** | The browser's own abilities | `features/player/hooks` |
@@ -240,6 +240,8 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Account** | Name, role, subscriptions, streams, Dispatcharr's IP | `features/account` |
 | **Settings** | The Android apps' groups, with one Discard / Save bar | `features/settings` |
 | **Synced settings** | With the companion only | `lib/profile.js`, `lib/profileDiff.js` |
+| **User agent** | Who the server says it is, to Dispatcharr or to the provider in Simple mode. Each viewer's choice travels as a cookie; `USER_AGENT` on the server overrides it and hides the setting | `lib/agent.js`, `server/outside.mjs` |
+| **What's new** | Once after an update, and from Settings. Write its lines and version again for each release | `lib/whatsNew.js` |
 | **Themes** | Dark, light or the device's, five accents | `lib/themes.js` |
 | **Install as an app** | Needs HTTPS | `public/manifest.webmanifest`, `public/sw.js` |
 | **Problem reports** | Copied by the viewer, with logins and addresses blanked | `src/debug` |

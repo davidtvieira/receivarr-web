@@ -24,7 +24,9 @@ export const WEB_DIR = path.resolve(env('WEB_DIR', path.join(HERE, '..', 'dist')
 /** The key that opens the browsers' passes (pass.mjs), and recordings being converted for a browser. Nothing else is written. */
 export const DATA_DIR = path.resolve(env('DATA_DIR', path.join(os.tmpdir(), 'receivarr-web')));
 /** The Dispatcharr releases this build is made for. */
-export const SUPPORTED_DISPATCHARR = JSON.parse(readFileSync(path.join(HERE, '..', 'package.json'), 'utf8')).dispatcharr || '';
+const about = JSON.parse(readFileSync(path.join(HERE, '..', 'package.json'), 'utf8'));
+export const SUPPORTED_DISPATCHARR = about.dispatcharr || '';
+export const VERSION = about.version;
 /** Sent to Dispatcharr on proxied requests; empty: the browser's own. */
 export const USER_AGENT = env('USER_AGENT', '');
 /** Simple mode: may a viewer's playlist, guide or channels be on this machine's own network? */
@@ -67,6 +69,7 @@ export const CLIENT_CONFIG = {
   cast: { enabled: CAST, baseUrl: env('CAST_BASE_URL', lanAddress()).replace(/\/+$/, '') },
   player: { format: /^hls$/i.test(env('PLAYER', 'mpegts')) ? 'hls' : 'mpegts', startBufferMs: Math.max(0, number('START_BUFFER_MS', 500)), rewindHours: Math.max(0.25, number('REWIND_HOURS', 6)) },
   sources: { dispatcharr: XTREAM, m3u: PLAYLISTS },
+  agent: !USER_AGENT,   // whether each viewer chooses it
   catchup: bool('CATCHUP_ENABLED', true),
   guide: { pastHours: Math.max(1, number('GUIDE_PAST_HOURS', 12)), futureHours: Math.max(3, number('GUIDE_FUTURE_HOURS', 24)) },
   serverDeint: DEINTERLACE_SERVER,

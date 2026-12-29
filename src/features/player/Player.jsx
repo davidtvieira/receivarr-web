@@ -1,7 +1,6 @@
 import { copyText } from '../../lib/clipboard.js';
 import { MiniPlayer, RefreshIcon } from '../../components/ui/Icons.jsx';
 import { usePref } from '../../lib/prefs.js';
-import { fmt } from '../../lib/format.js';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useLayoutEffect } from 'react';
 import { makeVideo } from './playback/session.js';
 import Button from '../../components/ui/Button.jsx';
@@ -11,7 +10,7 @@ import CenterControls from './CenterControls.jsx';
 import DeinterlaceCanvas from './DeinterlaceCanvas.jsx';
 import PlayerControls from './PlayerControls.jsx';
 import PlayerInfo, { streamLine } from './PlayerInfo.jsx';
-import SeekBar, { seekLabel } from './SeekBar.jsx';
+import SeekBar, { ProgrammeBar } from './SeekBar.jsx';
 import { useAudio } from './hooks/useAudio.js';
 import { useAirPlay, useCast } from './hooks/useCast.js';
 import { useDebugEvents, useDebugStats, useServerStats } from './hooks/useDebugStats.js';
@@ -105,13 +104,14 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
   const serverStats = useServerStats();
   useWakeLock(!!channel && !paused && !casting);
   useMediaSession({ videoRef: video, channel: extra ? null : channel, replay, progs, now, paused, onPrev, onNext });
-  const shift = useTimeshift({ video, channel: extra ? null : channel, replay, played });
+  const shift = useTimeshift({ video, channel: extra ? null : channel, replay, played, progs });
   useEffect(() => {   // extra screens: a stream that gave up tries again on its own
     if (!extra || !status.failed) return undefined;
     const t = setTimeout(restart, 15000);
     return () => clearTimeout(t);
   }, [extra, status, restart]);
 
+  const past = !!replay && !replay.rewound;   // a past programme, opened from the guide
   const togglePlay = () => (video.current.paused ? video.current.play() : video.current.pause());
   const commitSeek = (to) => {
     const t = Math.floor(to / 60000) * 60000, back = (shift.max - to) / 1000;
@@ -123,7 +123,8 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
       if (back < 3) { jumpToEdge(); return; }
       if (inBand || shift.localOnly) { v.currentTime = clampToBuffer(bufferedRanges(v), v.buffered.end(v.buffered.length - 1) - shift.base - back); return; }
     }
-    if (shift.max - t < 30000) onBackToLive(); else onSeek(t);
+    if (back >= 15 && shift.max - t >= 30000) onSeek(t);
+    else if (replay) onBackToLive(); else jumpToEdge();   // live already: nothing to open again
   };
 
   // Rewind / forward by the step from Settings: inside what is already downloaded it just moves there; further, through
@@ -216,8 +217,9 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
       <PlayerControls paused={paused} muted={soundCtl ? soundCtl.muted : audio.muted} volume={audio.volume} onTogglePlay={togglePlay} onToggleMute={toggleMute}
         onVolume={(e) => setVolume(+e.target.value)} onPip={pip.toggle} onMini={onMini && !isFullscreen ? onMini : null} onFullscreen={onFullscreenOverride ? null : toggleFullscreen} onRotate={canRotate ? rotate : null} cast={extra ? null : cast} airplay={extra ? null : airplay} onClose={onClose}
         fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
-        dint={channel ? dint : null} timeLabel={!channel ? null : shift.canRewind ? seekLabel(shift.behind, shift.pos, fmt, (shift.max - shift.pos) / 1000) : replay ? 'Back to live' : 'LIVE'} onLive={replay ? onBackToLive : jumpToEdge}>
-        {shift.canRewind && <SeekBar min={shift.min} max={shift.max} thumb={shift.pos} behind={shift.behind} onDrag={shift.setDrag} onCommit={commitSeek} />}
+        dint={channel ? dint : null} behind={!!channel && (!!replay || shift.lag > 0)} onLive={replay ? onBackToLive : jumpToEdge}>
+        {shift.canRewind && <SeekBar bar={shift.bar} live={shift.max} thumb={shift.pos} behind={shift.behind} past={past} dragging={shift.drag != null} onDrag={shift.setDrag} onCommit={commitSeek} />}
+        {channel && !extra && !shift.canRewind && shift.bar.programme && <ProgrammeBar bar={shift.bar} at={shift.pos} live={shift.max} past={past} />}
       </PlayerControls>
     </div>
   );

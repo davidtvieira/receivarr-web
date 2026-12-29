@@ -31,6 +31,9 @@ ${base}/s/three.ts
     else if (req.url === '/guide.xml') res.end('<tv><programme channel="one.pt"/></tv>');
     else if (req.url === '/page.m3u') res.end(`#EXTM3U url-tvg="${base}/page.html"\n#EXTINF:-1 tvg-logo="${base}/page.html",Page\n${base}/s/one.ts\n#EXTINF:-1,File\nfile:///etc/hls.m3u8\n`);
     else if (req.url === '/page.html') { res.setHeader('content-type', 'text/html'); res.end('<script>1</script>'); }
+    else if (req.url === '/agent.m3u') res.end(`#EXTM3U\n#EXTINF:-1,Agent\n${base}/s/agent.m3u8\n`);
+    else if (req.url === '/s/agent.m3u8') { res.setHeader('content-type', 'application/vnd.apple.mpegurl'); res.end(`#EXTM3U\n#${req.headers['user-agent']}\nagent.ts\n`); }
+    else if (req.url === '/s/agent.ts') res.end(req.headers['user-agent']);
     else if (req.url === '/bomb.m3u') res.end(gzipSync(Buffer.alloc(60e6)));
     else if (req.url === '/one.png') { res.setHeader('content-type', 'image/png'); res.end('PNG'); }
     else if (req.url === '/s/one.ts') { res.setHeader('content-type', 'video/mp2t'); res.end('TS-ONE'); }
@@ -191,4 +194,17 @@ test('a playlist has a limited number of sessions, the oldest going first', asyn
   for (let i = 0; i < 21; i++) tokens.push(await ask());
   const open = async (t) => (await fetch(web.url + '/recordings', { headers: { authorization: 'Bearer ' + t } })).status !== 401;
   assert.deepEqual([await open(tokens[0]), await open(tokens[1]), await open(tokens[20])], [false, true, true]);
+});
+
+test('the provider is told what the viewer chose, also by way of ffmpeg', async () => {
+  const login = `username=ana&password=${encodeURIComponent(pack(base + '/agent.m3u'))}`;
+  const [row] = await (await get(`/player_api.php?${login}&action=get_live_streams`)).json();
+  const at = `/live/ana/${encodeURIComponent(pack(base + '/agent.m3u'))}/${row.stream_id}`;
+  const ask = async (cookie) => (await fetch(web.url + at + '.m3u8', { headers: cookie ? { cookie } : {} })).text();
+  assert.match(await ask(), /^#Receivarr\//m);
+  const chosen = await ask('agent=' + encodeURIComponent('My player 1'));
+  assert.match(chosen, /^#My player 1$/m);
+  const segment = chosen.split('\n').find((l) => l.startsWith('/m3u/relay'));
+  assert.equal(await (await get(segment)).text(), 'My player 1');   // no cookie here
+  assert.match(await ask('agent=a%0Ab'), /^#Receivarr\//m);
 });

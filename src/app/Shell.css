@@ -28,6 +28,11 @@
 .app__loading { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: var(--bg); color: var(--muted); }
 .app__progress { width: 200px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
 .app__progress > div { height: 100%; background: var(--accent); transform-origin: left; transition: transform var(--motion); }
+.app__step { display: grid; justify-items: center; font-size: 14px; line-height: 20px; min-height: 20px; }
+.app__step > * { grid-area: 1 / 1; animation: step-in var(--motion) both; }
+.app__step > .is-out { animation-name: step-out; }
+@keyframes step-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes step-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
 .app__loading > * { transition: opacity var(--motion); }
 .app__loading.is-leaving > * { opacity: 0; }
 .app > :not(.app__loading) { transition: opacity var(--motion); }

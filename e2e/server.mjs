@@ -12,7 +12,7 @@ function guide() {
   const from = Math.floor(Date.now() / HOUR) * HOUR;
   const items = CHANNELS.flatMap((name, c) => Array.from({ length: 16 }, (_, i) => {
     const h = i - 3, title = name === 'Sport Arena' && h === 0 ? 'Cup Derby' : `${name} hour ${i + 1}`;
-    return `<programme channel="c${c + 1}" start="${stamp(from + h * HOUR)}" stop="${stamp(from + (h + 1) * HOUR)}"><title>${title}</title><desc>About ${title}</desc></programme>`;
+    return `<programme channel="c${c + 1}" start="${stamp(from + h * HOUR)}" stop="${stamp(from + (h + 1) * HOUR)}"><title>${title}</title><category>Football</category><desc>About ${title}</desc></programme>`;
   }));
   return `<?xml version="1.0" encoding="UTF-8"?><tv>${items.join('')}</tv>`;
 }
@@ -26,7 +26,7 @@ const back = await listen((req, res) => {
   const action = url.searchParams.get('action');
   if (!ok) return send({ user_info: { auth: 0 } });
   if (action === 'get_live_categories') return send(CATEGORIES);
-  if (action === 'get_live_streams') return send(CHANNELS.map((name, i) => ({ stream_id: i + 1, num: i + 1, name, category_id: i + 1, epg_channel_id: `c${i + 1}`, stream_icon: '' })));
+  if (action === 'get_live_streams') return send(CHANNELS.map((name, i) => ({ stream_id: i + 1, num: i + 1, name, category_id: i + 1, epg_channel_id: `c${i + 1}`, ...(name === 'Sport Arena' && { tv_archive: 1, tv_archive_duration: 2 }), stream_icon: '' })));
   return send({ user_info: { auth: 1, status: 'Active', username: 'ana', max_connections: '2', active_cons: '0' }, server_info: {} });
 }, 4174);
 

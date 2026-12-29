@@ -2,8 +2,9 @@
 import http from 'node:http';
 import https from 'node:https';
 import { failed, held, TOO_MANY } from './attempts.mjs';
-import { CAST, DISPATCHARR, LOG, LOGO_MAX_AGE, USER_AGENT } from './config.mjs';
+import { CAST, DISPATCHARR, LOG, LOGO_MAX_AGE } from './config.mjs';
 import { known } from './dispatcharr.mjs';
+import { userAgent } from './outside.mjs';
 import { withoutPassword } from './pass.mjs';
 import { json } from './respond.mjs';
 import { track } from './streams.mjs';
@@ -33,7 +34,7 @@ export function proxy(req, res) {
   if (path === null) { res.writeHead(410); return res.end(); }
   up = (DISPATCHARR.protocol === 'https:' ? https : http).request({
     host: DISPATCHARR.hostname, port: DISPATCHARR.port, method: req.method, path,
-    headers: { ...req.headers, host: DISPATCHARR.host, ...(USER_AGENT ? { 'user-agent': USER_AGENT } : {}), ...(scrub ? { 'accept-encoding': 'identity' } : {}) },
+    headers: { ...req.headers, host: DISPATCHARR.host, 'user-agent': userAgent(), ...(scrub ? { 'accept-encoding': 'identity' } : {}) },
   }, (r) => {
     if (login && r.statusCode === 401) failed(ip, login[0]);
     if (LOG) console.log(`${req.method} ${masked(path)} -> ${r.statusCode}`);

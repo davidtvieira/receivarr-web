@@ -5,7 +5,7 @@ import { LS } from './storage.js';
 export const REWIND_STEPS = [5, 10, 30, 60, 300];   // seconds, as in the Android apps
 export const REFRESH_HOURS = [0, 1, 2, 6, 12, 24];  // 0: the server's EPG_TTL_HOURS
 export const LOCAL_REWIND = [0, 60, 120, 300];   // seconds of live TV kept in this browser to go back to; 0: off
-const DEFAULTS = { rewindStep: 5, refreshHours: 0, localRewind: 0, stretch: true, animations: true };
+const DEFAULTS = { rewindStep: 5, refreshHours: 0, localRewind: 0, stretch: true, animations: true, agent: 'receivarr', agentCustom: '' };
 const listeners = new Set();
 const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); };
 

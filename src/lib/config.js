@@ -1,5 +1,5 @@
 // Settings from the server's .env, served at /config.json. Defaults apply if it can't be read (e.g. vite dev).
-export const config = { epg: { enabled: true, ttlHours: 2 }, player: { format: 'mpegts', startBufferMs: 500, rewindHours: 6 }, catchup: true, companion: 'none', source: 'dispatcharr', sources: { dispatcharr: true, m3u: false }, serverDeint: false, thumbnailStretch: true, thumbnails: false, debug: false, cast: { enabled: false, baseUrl: '' }, guide: { pastHours: 12, futureHours: 24 }, recordings: false, maxRecordings: 0 };
+export const config = { epg: { enabled: true, ttlHours: 2 }, player: { format: 'mpegts', startBufferMs: 500, rewindHours: 6 }, catchup: true, companion: 'none', source: 'dispatcharr', sources: { dispatcharr: true, m3u: false }, agent: true, serverDeint: false, thumbnailStretch: true, thumbnails: false, debug: false, cast: { enabled: false, baseUrl: '' }, guide: { pastHours: 12, futureHours: 24 }, recordings: false, maxRecordings: 0 };
 
 export async function loadConfig() {
   try {
@@ -11,6 +11,7 @@ export async function loadConfig() {
       config.cast = { ...config.cast, ...j.cast };
       config.companion = j.companion || 'none';
       config.sources = { dispatcharr: j.sources?.dispatcharr !== false, m3u: j.sources?.m3u === true };   // how a viewer may sign in (DISPATCHARR_URL set or not)
+      config.agent = j.agent !== false;   // false: USER_AGENT in .env is always used
       config.debug = j.debug === true;   // DEBUG in .env
       config.serverDeint = j.serverDeint === true;   // DEINTERLACE_SERVER: the server deinterlaces every channel
       config.thumbnailStretch = j.thumbnailStretch !== false;   // THUMBNAIL_STRETCH in .env
