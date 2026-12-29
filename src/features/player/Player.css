@@ -117,8 +117,12 @@
 .range { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; --fill: 0%; --h: 4px; }
 .range--seek { width: 100%; --h: 4px; transition: --h var(--motion); }
 .seek:hover .range--seek { --h: 6px; }
+/* The bar ends at live: what lies between the picture and live was already broadcast, so it is a softer accent, not grey. */
+.range--seek { --aired: color-mix(in srgb, var(--accent) 45%, transparent); }
 .range::-webkit-slider-runnable-track { height: var(--h); border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--fill), rgba(250, 250, 250,.3) var(--fill)); }
 .range::-moz-range-track { height: var(--h); border-radius: 999px; background: rgba(250, 250, 250,.3); }
+.range--seek::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent) var(--fill), var(--aired) var(--fill)); }
+.range--seek::-moz-range-track { background: var(--aired); }
 .range::-moz-range-progress { height: var(--h); border-radius: 999px; background: var(--accent); }
 .range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: calc((var(--h) - 12px) / 2); border: 0; border-radius: 50%; background: #fbfbfc; box-shadow: 0 1px 4px rgba(11, 11, 13,.4); transform: scale(.8); transition: transform var(--motion); }
 .range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fbfbfc; box-shadow: 0 1px 4px rgba(11, 11, 13,.4); }
