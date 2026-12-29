@@ -36,12 +36,13 @@ export default function SeekBar({ bar, live, thumb, behind, past, dragging, onDr
   );
 }
 
-// What the right end says: how far behind live the picture is (ms), or, live, when the programme ends. A past programme (`past`)
+// What the right end says: how far behind live the picture is (ms), or, live, when the programme ends (nothing without a guide: LIVE is
+// said at the top). A past programme (`past`)
 // is not behind live: its end, or where the thumb is.
 function endLabel(ms, end) {
   if (ms >= 59500) return '−' + span(ms / 60000);
   if (ms >= 1000) return `−${Math.round(ms / 1000)} s`;
-  return end ? fmt(end) : 'LIVE';
+  return end ? fmt(end) : '';
 }
 
 // Nothing to go back in: only how far the programme has got.
