@@ -276,6 +276,15 @@ test('the seek bar is as long as the programme, and stops at live', async ({ pag
   await expect(page.locator('.seek__time')).toHaveCount(2);
 });
 
+test('with no catch-up and local rewind off, the bar only shows how far the programme has got', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.getByRole('button', { name: /Cinema Night hour 4/ }).first().click();
+  await page.getByRole('button', { name: /^(Watch|Watch now|Play)/ }).first().click({ timeout: 3000 }).catch(() => {});
+  await expect(page.getByRole('progressbar', { name: 'Programme progress' })).toHaveCount(1);
+  await expect(page.getByRole('slider', { name: 'Go back in time' })).toHaveCount(0);
+});
+
 test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {
   await signIn(page);
   await opened(page);

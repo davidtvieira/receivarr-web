@@ -11,7 +11,7 @@ import CenterControls from './CenterControls.jsx';
 import DeinterlaceCanvas from './DeinterlaceCanvas.jsx';
 import PlayerControls from './PlayerControls.jsx';
 import PlayerInfo, { streamLine } from './PlayerInfo.jsx';
-import SeekBar, { seekLabel } from './SeekBar.jsx';
+import SeekBar, { ProgrammeBar, seekLabel } from './SeekBar.jsx';
 import { useAudio } from './hooks/useAudio.js';
 import { useAirPlay, useCast } from './hooks/useCast.js';
 import { useDebugEvents, useDebugStats, useServerStats } from './hooks/useDebugStats.js';
@@ -217,8 +217,9 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
       <PlayerControls paused={paused} muted={soundCtl ? soundCtl.muted : audio.muted} volume={audio.volume} onTogglePlay={togglePlay} onToggleMute={toggleMute}
         onVolume={(e) => setVolume(+e.target.value)} onPip={pip.toggle} onMini={onMini && !isFullscreen ? onMini : null} onFullscreen={onFullscreenOverride ? null : toggleFullscreen} onRotate={canRotate ? rotate : null} cast={extra ? null : cast} airplay={extra ? null : airplay} onClose={onClose}
         fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
-        dint={channel ? dint : null} timeLabel={!channel ? null : shift.canRewind ? seekLabel(shift.behind, shift.pos, fmt, (shift.max - shift.pos) / 1000) : replay ? 'Back to live' : 'LIVE'} onLive={replay ? onBackToLive : jumpToEdge}>
+        dint={channel ? dint : null} timeLabel={!channel ? null : shift.canRewind || !replay ? seekLabel(shift.behind, shift.pos, fmt, (shift.max - shift.pos) / 1000) : replay ? 'Back to live' : 'LIVE'} onLive={replay ? onBackToLive : jumpToEdge}>
         {shift.canRewind && <SeekBar bar={shift.bar} live={shift.max} thumb={shift.pos} behind={shift.behind} onDrag={shift.setDrag} onCommit={commitSeek} />}
+        {channel && !extra && !shift.canRewind && shift.bar.programme && <ProgrammeBar bar={shift.bar} at={shift.pos} />}
       </PlayerControls>
     </div>
   );

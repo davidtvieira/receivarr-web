@@ -229,7 +229,7 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; Settings clears those when the viewer asks | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
-| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
+| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right; with nothing to go back in it only shows progress. A pause counts as behind live, also with local rewind off | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
 | **Multiview** | Up to 9 screens | `app/useMultiview.js`, `features/multiview` |
 | **Casting** | Chromecast and AirPlay, with Dispatcharr only | `features/player/hooks/useCast.js` |
 | **Picture-in-picture, lock screen controls, screen kept awake** | The browser's own abilities | `features/player/hooks` |

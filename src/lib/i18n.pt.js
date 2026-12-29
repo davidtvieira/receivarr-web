@@ -158,7 +158,7 @@ export const PT = {
   'Reset watch counts and categories': 'Repor contagens de visualização e categorias',
 
   // Cards, tiles, rails
-  'Live': 'Direto', 'LIVE': 'DIRETO', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
+  'Live': 'Direto', 'LIVE': 'DIRETO', 'Programme progress': 'Progresso do programa', 'Replay': 'Replay', 'Programme details': 'Detalhes do programa',
   'Add to favourites': 'Adicionar aos favoritos', 'Remove from favourites': 'Remover dos favoritos', 'Added to favourites': 'Adicionado aos favoritos', 'Removed from favourites': 'Removido dos favoritos',
   'Add / remove favourite': 'Adicionar / remover favorito', 'Playing': 'A dar', 'Channel': 'Canal', 'Channels': 'Canais',
 
