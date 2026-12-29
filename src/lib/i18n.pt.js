@@ -8,7 +8,7 @@ export const PT = {
   'User agent': 'User agent', 'Custom': 'Personalizado',
   'Who the app says it is to servers. Change it only if a provider refuses it.': 'Como a app se apresenta aos servidores. Mude só se um fornecedor a recusar.',
   'What’s new': 'Novidades', 'What changed in this version': 'O que mudou nesta versão',
-  'The bar under the picture shows how far you are from live.': 'A barra por baixo da imagem mostra a que distância está do direto.',
+  'The bar under the picture is as long as the programme, and shows how far you are from live.': 'A barra por baixo da imagem tem a duração do programa e mostra a que distância está do direto.',
   'Favourite categories missing from the guide turn grey, and Settings can clear them.': 'As categorias favoritas que não estão no guia ficam cinzentas, e pode limpá-las nas Definições.',
   'While the page opens, it says what it is loading.': 'Enquanto a página abre, diz o que está a carregar.',
   'The app can tell servers it is another player: Settings, Player, User agent.': 'A app pode apresentar-se aos servidores como outro leitor: Definições, Leitor, User agent.',

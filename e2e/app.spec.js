@@ -263,6 +263,19 @@ test('a favourite category the guide no longer has turns grey, and Settings clea
   expect(await page.evaluate(() => localStorage['u:ana:favCats'])).toBe('["Football"]');
 });
 
+test('the seek bar is as long as the programme, and stops at live', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.getByText('Cup Derby').first().click();
+  await page.getByRole('button', { name: /^(Watch|Watch now|Play)/ }).first().click({ timeout: 3000 }).catch(() => {});
+  const bar = page.getByRole('slider', { name: 'Go back in time' });
+  await expect(bar).toHaveCount(1);
+  const [min, max] = [await bar.getAttribute('min'), await bar.getAttribute('max')].map(Number);
+  expect(max - min).toBe(3600e3);
+  expect(+(await bar.inputValue())).toBeLessThanOrEqual(Date.now());
+  await expect(page.locator('.seek__time')).toHaveCount(2);
+});
+
 test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {
   await signIn(page);
   await opened(page);

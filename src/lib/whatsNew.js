@@ -3,7 +3,7 @@ import { LS } from './storage.js';
 // "What's new": written again, with its version, for each release. Shown once after an update, never to somebody new.
 export const NEWS_VERSION = '0.1.2';
 export const NEWS = [
-  'The bar under the picture shows how far you are from live.',
+  'The bar under the picture is as long as the programme, and shows how far you are from live.',
   'Favourite categories missing from the guide turn grey, and Settings can clear them.',
   'While the page opens, it says what it is loading.',
 ];

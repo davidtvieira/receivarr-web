@@ -26,7 +26,7 @@ const back = await listen((req, res) => {
   const action = url.searchParams.get('action');
   if (!ok) return send({ user_info: { auth: 0 } });
   if (action === 'get_live_categories') return send(CATEGORIES);
-  if (action === 'get_live_streams') return send(CHANNELS.map((name, i) => ({ stream_id: i + 1, num: i + 1, name, category_id: i + 1, epg_channel_id: `c${i + 1}`, stream_icon: '' })));
+  if (action === 'get_live_streams') return send(CHANNELS.map((name, i) => ({ stream_id: i + 1, num: i + 1, name, category_id: i + 1, epg_channel_id: `c${i + 1}`, ...(name === 'Sport Arena' && { tv_archive: 1, tv_archive_duration: 2 }), stream_icon: '' })));
   return send({ user_info: { auth: 1, status: 'Active', username: 'ana', max_connections: '2', active_cons: '0' }, server_info: {} });
 }, 4174);
 

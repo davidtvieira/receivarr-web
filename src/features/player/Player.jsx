@@ -105,7 +105,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
   const serverStats = useServerStats();
   useWakeLock(!!channel && !paused && !casting);
   useMediaSession({ videoRef: video, channel: extra ? null : channel, replay, progs, now, paused, onPrev, onNext });
-  const shift = useTimeshift({ video, channel: extra ? null : channel, replay, played });
+  const shift = useTimeshift({ video, channel: extra ? null : channel, replay, played, progs });
   useEffect(() => {   // extra screens: a stream that gave up tries again on its own
     if (!extra || !status.failed) return undefined;
     const t = setTimeout(restart, 15000);
@@ -123,7 +123,8 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
       if (back < 3) { jumpToEdge(); return; }
       if (inBand || shift.localOnly) { v.currentTime = clampToBuffer(bufferedRanges(v), v.buffered.end(v.buffered.length - 1) - shift.base - back); return; }
     }
-    if (shift.max - t < 30000) onBackToLive(); else onSeek(t);
+    if (back >= 15 && shift.max - t >= 30000) onSeek(t);
+    else if (replay) onBackToLive(); else jumpToEdge();   // live already: nothing to open again
   };
 
   // Rewind / forward by the step from Settings: inside what is already downloaded it just moves there; further, through
@@ -217,7 +218,7 @@ const Player = forwardRef(function Player({ deint, vdeint, dint, forceMuted, onP
         onVolume={(e) => setVolume(+e.target.value)} onPip={pip.toggle} onMini={onMini && !isFullscreen ? onMini : null} onFullscreen={onFullscreenOverride ? null : toggleFullscreen} onRotate={canRotate ? rotate : null} cast={extra ? null : cast} airplay={extra ? null : airplay} onClose={onClose}
         fit={picture.fit} onFit={picture.cycle} tracks={tracks} onTrack={selectTrack}
         dint={channel ? dint : null} timeLabel={!channel ? null : shift.canRewind ? seekLabel(shift.behind, shift.pos, fmt, (shift.max - shift.pos) / 1000) : replay ? 'Back to live' : 'LIVE'} onLive={replay ? onBackToLive : jumpToEdge}>
-        {shift.canRewind && <SeekBar min={shift.min} max={shift.max} thumb={shift.pos} behind={shift.behind} onDrag={shift.setDrag} onCommit={commitSeek} />}
+        {shift.canRewind && <SeekBar bar={shift.bar} live={shift.max} thumb={shift.pos} behind={shift.behind} onDrag={shift.setDrag} onCommit={commitSeek} />}
       </PlayerControls>
     </div>
   );
