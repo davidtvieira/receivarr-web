@@ -10,11 +10,11 @@ import { day, episodeLabel, hasEpisode, length } from '../guide/programmeText.js
 import '../guide/ProgrammeModal.css';
 import './About.css';
 
-// The details of the programme on screen (live: what's on now; replay: the one being replayed), under the player. Laid
+// The details of the programme on screen (live: what's on now; replay: the one being replayed or gone back to; past: opened from the guide), under the player. Laid
 // out as the programme panel on the phone and TV: picture, channel, title, when, progress, tags, the summary
 // and Record. No Watch: it is being watched. The card keeps one height: what doesn't fit is cut, and the summary opens
 // whole in a window.
-export default function About({ channel, prog, now, replay, rec }) {
+export default function About({ channel, prog, now, replay, past, rec }) {
   const [open, setOpen] = useState(false), [cut, setCut] = useState(false);
   const body = useRef(null);
   const text = (prog?.description || '').trim().replace(/^S\d+\s*(E\d+)?(\s*[—–-][^\n]*)?[ \t]*(\n|$)/i, '').trim();
@@ -39,7 +39,7 @@ export default function About({ channel, prog, now, replay, rec }) {
         <div className="pm__chan">
           <span className="pm__logo" title={channel.name}><ChannelLogo channel={channel} /></span>
           <span className="pm__cname">{channel.name}</span>
-          {replay && <span className="pm__state">Replay</span>}
+          {past && <span className="pm__state">Replay</span>}
           {live && rec && <span className="about__actions"><RecordButton prog={prog} now={now} rec={rec} /></span>}
         </div>
         <h2 className="about__title">{prog?.title || channel.name}</h2>

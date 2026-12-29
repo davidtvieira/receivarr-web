@@ -239,7 +239,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
               </div>
               {mode === 'full' && !mv.on && (
                 <div className="watch__info">
-                  <About channel={playing} prog={aboutProg} now={now} replay={!!view.replay} rec={playing && aboutProg ? recFor(playing, aboutProg) : null} />
+                  <About channel={playing} prog={aboutProg} now={now} replay={!!view.replay} past={!!view.replay && !view.replay.rewound} rec={playing && aboutProg ? recFor(playing, aboutProg) : null} />
                   <UpNext channel={playing} progs={progs} now={now} onInfo={openInfo} />
                 </div>
               )}
