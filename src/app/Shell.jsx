@@ -40,8 +40,12 @@ import { cache } from '../lib/cache.js';
 import { notify, notifyError } from '../lib/notify.js';
 import { onNow } from '../lib/programmes.js';
 import { useToast } from './useToast.js';
+import { useAccountKnown } from './useAccountKnown.js';
 import { useViewing } from './useViewing.js';
 import { resyncProfile, syncProfile } from '../lib/profile.js';
+import LoadingText from './LoadingText.jsx';
+import WhatsNew from '../features/settings/WhatsNew.jsx';
+import { newsToShow, newsSeen } from '../lib/whatsNew.js';
 import RecordingConfirm from '../features/recordings/RecordingConfirm.jsx';
 import './Shell.css';
 import PinDialog from '../features/parental/PinDialog.jsx';
@@ -61,13 +65,15 @@ export default function Shell({ cred, fresh, onSignOut }) {
   // data
   const { channels, groups, error, ready: channelsReady, refresh: refreshChannels } = useChannels(cred, onSignOut);
   const epg = useEpg(cred, onSignOut, channels);
-  // The app is covered until the channels and the whole guide are in; only at the start (later refreshes are silent).
+  const known = useAccountKnown(cred, onSignOut);
+  // The app is covered until the account is known and the channels and the whole guide are in; only at the start (later refreshes are silent).
   // A server that never answers does not keep it covered for good.
   const [loading, setLoading] = useState(true);
-  const loadedAll = channelsReady && (!channels.length || epg.loaded);
+  const guideReady = channelsReady && (!channels.length || epg.loaded), loadedAll = guideReady && known;
   // The bar under the logo, as on Android: a step for the channels and one for the guide, then logo by logo.
   const [logos, setLogos] = useState(0);
   const progress = !loading ? 1 : loadedAll ? 0.7 + 0.3 * logos : channelsReady ? 0.4 : 0.1;
+  const step = !channelsReady ? 'Loading channels…' : !guideReady ? 'Loading the guide…' : !known ? 'Signing in…' : 'Loading logos…';
   useEffect(() => {
     if (!loadedAll || !loading) return undefined;
     if (epg.saved) { preloadImages(channels.map((c) => c.icon)); setLoading(false); return undefined; }
@@ -117,6 +123,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
   // dialogs, toast, keyboard
   const [progInfo, setProgInfo] = useState(null);   // { channel, prog, canReplay }: the programme whose details are open
   const [help, setHelp] = useState(false);
+  const [news, setNews] = useState(() => newsToShow(fresh));   // What's new: once after an update, and from Settings
   const clash = useRecordingConflict(cred, recs);
   const [recAsk, setRecAsk] = useState(null);   // a recording waiting for the viewer to confirm stopping or cancelling it
   const { message, kind: toastKind, n: toastN, say, dismiss } = useToast();
@@ -183,7 +190,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
     else if (section === 'recs' && recs.enabled) page = <RecordingsPage recs={recs} cred={cred} byId={view.byId} now={now} onPick={watch} />;
     else if (section === 'search') page = <SearchPage {...common} onToggleFav={toggleFav} user={cred.u} q={searchQ} setQ={setSearchQ} />;
     else if (section === 'account' && config.source !== 'm3u') page = <AccountPage cred={cred} recordingNow={recordingNow} taken={recs.taken} onSignOut={signOut} />;
-    else if (section === 'settings' || section === 'account') page = <SettingsPage cred={cred} onSignOut={signOut} theme={theme} onClearRecents={recents.clear} channels={channels} fetched={epg.fetched} onRefresh={() => Promise.all([refreshChannels(), epg.refresh()]).then(([, updated]) => updated)} onKeys={() => setHelp('keys')} onAbout={() => setHelp('about')} />;
+    else if (section === 'settings' || section === 'account') page = <SettingsPage cred={cred} onSignOut={signOut} theme={theme} onClearRecents={recents.clear} channels={channels} progsFor={epg.progsFor} favCats={recents.favCats} onFavCats={recents.setFavCats} fetched={epg.fetched} onRefresh={() => Promise.all([refreshChannels(), epg.refresh()]).then(([, updated]) => updated)} onKeys={() => setHelp('keys')} onAbout={() => setHelp('about')} onNews={() => setNews(true)} />;
   }
   // Mini player: in Multiview it shows only the lead tile (pip: the big one, else the one heard; Watch.css); its title is that tile's channel, with the other
   // channels still streaming under it (+ News 24, Sport One). X stops everything.
@@ -198,6 +205,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
     <div className={'app' + (mode === 'mini' ? ' has-mini' : '') + (opening === 'open' ? '' : ' is-opening')}>
       {opening !== 'open' && <div className={'app__loading' + (opening === 'leaving' ? ' is-leaving' : '')}><Spinner size={56} />
         <div className="app__progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><div style={{ transform: `scaleX(${progress})` }} /></div>
+        <LoadingText text={step} />
       </div>}
       <NavRail section={section} onSection={goSection} shown={{ recordings: recs.enabled }}
         live={{ recs: recordingNow ? { text: 'Recording now' } : disk.full ? { text: 'Recordings storage is full' } : disk.nearlyFull ? { text: 'Recordings storage is nearly full', warn: true } : null }} user={cred.u} />
@@ -231,7 +239,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
               </div>
               {mode === 'full' && !mv.on && (
                 <div className="watch__info">
-                  <About channel={playing} prog={aboutProg} now={now} replay={!!view.replay} rec={playing && aboutProg ? recFor(playing, aboutProg) : null} />
+                  <About channel={playing} prog={aboutProg} now={now} replay={!!view.replay} past={!!view.replay && !view.replay.rewound} rec={playing && aboutProg ? recFor(playing, aboutProg) : null} />
                   <UpNext channel={playing} progs={progs} now={now} onInfo={openInfo} />
                 </div>
               )}
@@ -254,6 +262,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
       {recAsk && <RecordingConfirm r={recAsk} kind={recAsk.status === 'recording' ? 'stop' : 'cancel'} channel={view.byId.get(recAsk.channelId)} now={now}
         onConfirm={() => { (recAsk.status === 'recording' ? recs.stop : recs.remove)(recAsk); setRecAsk(null); }} onClose={() => setRecAsk(null)} />}
       {fresh && opening === 'open' && <PasswordWarning cred={cred} />}
+      {news && opening === 'open' && <WhatsNew onClose={() => { newsSeen(); setNews(false); }} />}
       <PinDialog />
       <Toast key={toastN} message={message} kind={toastKind} onDismiss={dismiss} />
     </div>

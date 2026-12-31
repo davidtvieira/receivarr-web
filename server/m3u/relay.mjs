@@ -4,7 +4,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { LOG } from '../config.mjs';
-import { outside, textOf } from '../outside.mjs';
+import { chosenAgent, outside, textOf } from '../outside.mjs';
 
 const KEY = randomBytes(32);
 const STALL_MS = 20000;   // a stream that has not moved for this long: its viewer has gone
@@ -15,7 +15,8 @@ const sign = (url) => createHmac('sha256', KEY).update(url).digest('base64url');
 export function relayed(url) {
   let ext = '';
   try { ext = /^\.\w{1,5}$/.exec(path.posix.extname(new URL(url).pathname))?.[0] || ''; } catch { /* no address: refused when it is asked for */ }
-  return `/m3u/relay/x${ext}?u=${encodeURIComponent(url)}&s=${sign(url)}`;
+  const agent = chosenAgent.getStore();   // ffmpeg brings no cookie
+  return `/m3u/relay/x${ext}?u=${encodeURIComponent(url)}&s=${sign(url)}${agent ? '&a=' + encodeURIComponent(encodeURIComponent(agent)) : ''}`;
 }
 /** The same for a program on this machine (ffmpeg), so it reaches nothing this server wouldn't. */
 export const relayedHere = (req, url) => `http://127.0.0.1:${req.socket.localPort}${relayed(url)}`;

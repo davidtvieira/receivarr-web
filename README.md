@@ -119,6 +119,7 @@ Environment variables, or lines in `.env`. None is required; restart after chang
 | `CAST_BASE_URL` | This app's LAN address, for casting | found automatically |
 | `DEINTERLACE_SERVER` | Deinterlace on the server with ffmpeg | `false` |
 | `PRIVATE_SOURCES` | Simple mode: allow playlists on your own network | `false` |
+| `USER_AGENT` | Who the app says it is to servers, for every viewer | each viewer chooses |
 | `FRAME_ANCESTORS` | Other sites that may show the app inside their page, such as a dashboard | none |
 
 Each viewer's own choices are in the app's Settings.
@@ -126,6 +127,8 @@ Each viewer's own choices are in the app's Settings.
 **With the companion**, your favourites, history, recent searches, theme, accent colour, language, rewind step and stretched pictures follow you to every app. The rest stays in each browser.
 
 **The guide** is fetched from Dispatcharr every 2 hours (`EPG_TTL_HOURS`), or at once with **Refresh now**. How often Dispatcharr updates it is set there, in **M3U & EPG Manager**. In Simple mode, choose how often in Settings.
+
+**If a provider refuses the app,** Settings can make it say it is VLC, Firefox or a name of your own (**User agent**). With `USER_AGENT` set on the server, that is always used and the setting disappears.
 
 **Away from home**, use a VPN such as Tailscale, or a reverse proxy with HTTPS. Never expose Dispatcharr on an open port.
 

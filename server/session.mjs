@@ -1,6 +1,7 @@
 // POST /session {u, p, check}: the browser hands over the viewer's Xtream login once per page load. `check` (signing in,
 // Refresh, Try again) asks Dispatcharr's login anew; opening the page goes by what is known here. The answer says what this
 // person may do: { token, level: 0 streamer | 1 standard | 10 admin, dvr: 'none' | 'view' | 'manage', account },
+// { token: null, signedOut } (a pass this server can't open: the viewer has to sign in again),
 // or { token: null, mismatch } (mismatch: the XC password is right but Dispatcharr's own login refuses it). Sessions live in memory for 12 h. With a companion, a session is opened
 // there too and used for its routes (the browser only ever holds this server's token).
 import { randomBytes } from 'node:crypto';
@@ -66,6 +67,7 @@ async function accountOf(user, me) {
 export async function startSession(req, res) {
   const { u, p: sent, check } = await readBody(req);
   const p = isPass(sent) ? open(sent) : sent;
+  if (p === null) return json(res, 200, { token: null, retry: false, signedOut: true });
   if (isPlaylistLogin(p) || !XTREAM) {   // a playlist has no accounts: the sign-in is the whole session
     if (!m3uLogin(u, p)) return json(res, 200, { token: null });
     await playlist(sourceOf(p)).catch(() => null);   // read now, so the first page does not wait for it

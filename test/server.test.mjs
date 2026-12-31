@@ -123,7 +123,7 @@ test('the browser keeps a pass, which works wherever the password would', async 
   // Not one of this server's: refused here, without asking Dispatcharr.
   const bad = p.slice(0, -2) + (p.endsWith('AA') ? 'BB' : 'AA');
   for (const route of [`/live/ana/${bad}/1.ts`, `/player_api.php?username=ana&password=${bad}`]) assert.equal((await get(route)).status, 401);
-  assert.deepEqual((await (await post('/session', { u: 'ana', p: bad })).json()).token, null);
+  assert.deepEqual(await (await post('/session', { u: 'ana', p: bad })).json(), { token: null, retry: false, signedOut: true });
 });
 
 test('the key for passes is kept, for this user only', () => {
@@ -172,4 +172,11 @@ test('after many wrong passwords nobody can go on guessing, and who was right be
   assert.match((await (await list('new', 'secret')).json()).error, /Too many/);
   assert.equal((await list('ana', 'secret')).status, 200);
   assert.ok((await (await post('/session', { u: 'ana', p: 'secret' })).json()).token);
+});
+
+test('Dispatcharr is told what the viewer chose, else that it is Receivarr', async () => {
+  const said = async (cookie) => (await fetch(web.url + '/api/agent', { headers: { cookie } })).json();
+  assert.match(await said(''), /^Receivarr\/\d/);
+  assert.equal(await said('x=1; agent=My%20player'), 'My player');
+  assert.equal((await (await get('/config.json')).json()).agent, true);
 });

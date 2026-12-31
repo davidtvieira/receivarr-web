@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import Button, { CancelButton } from '../../components/ui/Button.jsx';
 import { fold } from '../../lib/format.js';
+import { guideCategories, unusedCategories } from '../../lib/categories.js';
 import { Check, ChevronDown, ChevronUp, Close, Search as SearchIcon, Star } from '../../components/ui/Icons.jsx';
 
 const title = (k) => k[0].toUpperCase() + k.slice(1);   // as Explore's rows show them
@@ -14,14 +15,9 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
   const [draft, setDraft] = useState(() => [...chosen]);
   const drag = useRef(null), [dragging, setDragging] = useState(null);   // drag: the index being dragged (follows it as the list reorders); dragging: its name
   // Every category in the guide, with how many programmes carry it (the most common first).
-  const all = useMemo(() => {
-    const n = new Map();   // lower case → [as the guide first spells it, how many]
-    for (const c of channels) for (const p of progsFor(c.id)) for (const k of p.categories || []) {
-      const v = k.trim(), low = v.toLowerCase();
-      if (v) n.set(low, [n.get(low)?.[0] || v, (n.get(low)?.[1] || 0) + 1]);
-    }
-    return [...n.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [channels, progsFor]);
+  const all = useMemo(() => guideCategories(channels, progsFor), [channels, progsFor]);
+  // Chosen, but nothing in the guide has it now: grey. Settings removes them, when the viewer asks.
+  const unused = new Set(unusedCategories(draft, all)), missing = (k) => unused.has(k);
   const set = new Set(draft.map((k) => k.toLowerCase()));
   const needle = fold(q.trim());
   const shown = all.filter(([k]) => !set.has(k.toLowerCase()) && (!needle || fold(k).includes(needle)));   // the chosen ones live in the list above, not here
@@ -41,14 +37,14 @@ export default function CategoryPicker({ channels, progsFor, chosen, onChange, o
           {draft.map((k, i) => (
             // Dragging: the list reorders live as the item passes over the others (showing where it will land), and the
             // dragged item is highlighted; letting go keeps that order.
-            <div key={k} className={'catpick__item' + (dragging === k ? ' is-dragging' : '')} draggable
+            <div key={k} className={'catpick__item' + (dragging === k ? ' is-dragging' : '') + (missing(k) ? ' is-missing' : '')} draggable
               onDragStart={(e) => { drag.current = i; setDragging(k); e.dataTransfer.effectAllowed = 'move'; }}
               onDragEnter={() => { if (drag.current != null && drag.current !== i) { move(drag.current, i); drag.current = i; } }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => e.preventDefault()}
               onDragEnd={() => { drag.current = null; setDragging(null); }}>
               <span className="catpick__pos">{i + 1}</span>
-              <span className="catpick__name">{title(k)}</span>
+              <span className="catpick__name">{title(k)}{missing(k) && <small>Not in the guide now</small>}</span>
               <button type="button" className="catpick__mv" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Move up" title="Move up"><ChevronUp size={16} /></button>
               <button type="button" className="catpick__mv" onClick={() => move(i, i + 1)} disabled={i === draft.length - 1} aria-label="Move down" title="Move down"><ChevronDown size={16} /></button>
               <button type="button" className="catpick__mv" onClick={() => toggle(k)} aria-label="Remove" title="Remove"><Close size={16} /></button>

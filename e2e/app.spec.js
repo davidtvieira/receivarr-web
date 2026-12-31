@@ -190,6 +190,40 @@ test('a second visit opens from the saved copy without waiting for the server', 
   await expect(page.getByTitle('Sport Arena', { exact: true })).toBeVisible();
 });
 
+test('the app opens once it knows what the viewer may use', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { delete localStorage['u:ana:dvr']; });   // as if it had never been told
+  let answer;
+  await page.route('**/session', async (r) => { await new Promise((ok) => { answer = ok; }); await r.continue(); });
+  await page.reload();
+  await expect.poll(() => !!answer).toBe(true);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.app__loading')).toHaveCount(1);
+  answer();
+  await opened(page);
+  expect(await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Recordings' }).count()).toBe(1);
+});
+
+test('a saved sign-in the server cannot open goes back to signing in', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { const c = JSON.parse(localStorage.cred); localStorage.cred = JSON.stringify({ ...c, p: 's1.' + 'A'.repeat(60) }); });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+});
+
+test('the big card’s picture stays put while its content changes', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  const moved = await page.evaluate(() => {
+    const inner = document.querySelector('.hero__inner');
+    inner.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
+    return inner.getBoundingClientRect().left - document.querySelector('.hero').getBoundingClientRect().left;
+  });
+  expect(moved).toBe(0);
+});
+
 test('a favourite is kept', async ({ page }) => {
   await signIn(page);
   await opened(page);
@@ -240,4 +274,78 @@ test('Home shows both rows whole, with nothing to scroll', async ({ page }) => {
     expect(at.text, 'the text stays above the first row').toBeLessThanOrEqual(at.title);
     expect(at.top, 'and on the screen').toBeGreaterThanOrEqual(0);
   }
+});
+
+test('a favourite category the guide no longer has turns grey, and Settings clears only those', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.evaluate(() => { localStorage['u:ana:favCats'] = JSON.stringify(['Curling', 'Football']); });
+  await page.reload();
+  await opened(page);
+  await go(page, 'Explore');
+  await page.getByRole('button', { name: 'Favourite categories' }).click();
+  const picker = page.getByRole('dialog', { name: 'Favourite categories' });
+  await expect(picker.locator('.is-missing')).toHaveCount(1);
+  await expect(picker.locator('.is-missing')).toContainText('Not in the guide now');
+  await picker.getByRole('button', { name: 'Cancel' }).click();
+  await go(page, 'Settings');
+  await page.getByRole('button', { name: 'Clear unused' }).click();
+  const ask = page.getByRole('dialog', { name: 'Clear unused categories' });
+  await expect(ask).toContainText('Curling');
+  await ask.getByRole('button', { name: 'Clear unused' }).click();
+  await expect(page.getByRole('button', { name: 'Clear unused' })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage['u:ana:favCats'])).toBe('["Football"]');
+});
+
+test('the seek bar is as long as the programme, and stops at live', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.getByText('Cup Derby').first().click();
+  await page.getByRole('button', { name: /^(Watch|Watch now|Play)/ }).first().click({ timeout: 3000 }).catch(() => {});
+  const bar = page.getByRole('slider', { name: 'Go back in time' });
+  await expect(bar).toHaveCount(1);
+  const [min, max] = [await bar.getAttribute('min'), await bar.getAttribute('max')].map(Number);
+  expect(max - min).toBe(3600e3);
+  expect(+(await bar.inputValue())).toBeLessThanOrEqual(Date.now());
+  await expect(page.locator('.seek__time')).toHaveCount(2);
+  // Gone back in, it is behind live and not a replay, on the picture and in the card under it.
+  await bar.focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('.pinfo__tag')).toHaveText('Not live');
+  await expect(page.locator('.about .pm__state')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to live' }).click();
+  await expect(page.locator('.pinfo__tag')).toHaveText('Live');
+  // Full screen says what is on, as nothing around the picture does.
+  await expect(page.locator('.controls__prog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fullscreen' }).click();
+  await expect(page.locator('.controls__prog')).toContainText('Cup Derby');
+  await page.evaluate(() => document.exitFullscreen());
+  // The favourite star is with the other buttons, under the picture.
+  const controls = page.locator('.player .controls');
+  await controls.getByRole('button', { name: 'Add to favourites' }).click();
+  await expect(controls.getByRole('button', { name: 'Remove from favourites' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('with no catch-up and local rewind off, the bar only shows how far the programme has got', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await page.getByRole('button', { name: /Cinema Night hour 4/ }).first().click();
+  await page.getByRole('button', { name: /^(Watch|Watch now|Play)/ }).first().click({ timeout: 3000 }).catch(() => {});
+  await expect(page.getByRole('progressbar', { name: 'Programme progress' })).toHaveCount(1);
+  await expect(page.getByRole('slider', { name: 'Go back in time' })).toHaveCount(0);
+});
+
+test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  const news = page.getByRole('dialog', { name: /What’s new/ });
+  await expect(news).toHaveCount(0);
+  await page.evaluate(() => { localStorage.seenNews = '"0.0.1"'; });
+  await page.reload();
+  await opened(page);
+  await expect(news).toBeVisible();
+  await news.getByRole('button', { name: 'OK' }).click();
+  await page.reload();
+  await opened(page);
+  await expect(news).toHaveCount(0);
 });

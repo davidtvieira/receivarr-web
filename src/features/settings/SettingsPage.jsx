@@ -1,11 +1,12 @@
-import { Check, Close, InfoIcon, KeyboardIcon, RefreshIcon, Trash } from '../../components/ui/Icons.jsx';
-import { useState } from 'react';
+import { Check, Close, InfoIcon, KeyboardIcon, RefreshIcon, StarFilled, Trash } from '../../components/ui/Icons.jsx';
+import { useMemo, useState } from 'react';
 import Button, { CancelButton } from '../../components/ui/Button.jsx';
 import Switch from '../../components/ui/Switch.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import { ACCENTS, applyAccent, savedAccent } from '../../lib/themes.js';
 import { LS } from '../../lib/storage.js';
 import { lang, langChoice } from '../../lib/i18n.js';
+import { guideCategories, unusedCategories } from '../../lib/categories.js';
 import { notify } from '../../lib/notify.js';
 import { config, modeName } from '../../lib/config.js';
 import './Pages.css';
@@ -13,24 +14,27 @@ import ListCard from './ListCard.jsx';
 import { Choice, Section, Setting } from './parts.jsx';
 import ParentalSettings from '../parental/ParentalSettings.jsx';
 import { pushProfile, refreshCompanion } from '../../lib/profile.js';
+import { AGENTS, applyAgent } from '../../lib/agent.js';
 import { LOCAL_REWIND, REFRESH_HOURS, REWIND_STEPS, setPref, stepLabel, usePref } from '../../lib/prefs.js';
 
 // Settings, in the same groups and order as in the Android apps. Each choice is kept in this browser; some also follow the viewer (src/lib/profile.js).
-export default function SettingsPage({ cred, onSignOut, theme, onClearRecents, onKeys, onAbout, channels, fetched, onRefresh }) {
+export default function SettingsPage({ cred, onSignOut, theme, onClearRecents, onKeys, onAbout, onNews, channels, progsFor, favCats, onFavCats, fetched, onRefresh }) {
   // Choices wait here for Save; leaving the page drops them.
   const [draft, setDraft] = useState({});
   const saved = {
     theme: theme.mode, accent: savedAccent(), lang: langChoice(),
     rewindStep: usePref('rewindStep'), refreshHours: usePref('refreshHours'), localRewind: usePref('localRewind'),
     stretch: usePref('stretch'), animations: usePref('animations'),
+    agent: usePref('agent'), agentCustom: usePref('agentCustom'),
   };
-  const { accent, rewindStep, refreshHours, localRewind, stretch, animations, theme: mode, lang: language } = { ...saved, ...draft };
+  const { accent, rewindStep, refreshHours, localRewind, stretch, animations, agent, agentCustom, theme: mode, lang: language } = { ...saved, ...draft };
   const pick = (key) => (value) => setDraft(({ [key]: _, ...rest }) => (value === saved[key] ? rest : { ...rest, [key]: value }));
   const dirty = Object.keys(draft).length > 0;
   const save = () => {
     if ('theme' in draft) theme.set(draft.theme);
     if ('accent' in draft) { LS.set('accent', draft.accent); applyAccent(draft.accent); }
-    for (const key of ['rewindStep', 'refreshHours', 'localRewind', 'stretch', 'animations']) if (key in draft) setPref(key, draft[key]);
+    for (const key of ['rewindStep', 'refreshHours', 'localRewind', 'stretch', 'animations', 'agent', 'agentCustom']) if (key in draft) setPref(key, draft[key]);
+    if ('agent' in draft || 'agentCustom' in draft) applyAgent();
     pushProfile();
     if ('lang' in draft) { LS.set('lang', draft.lang); location.reload(); }   // sent to the companion once the page is back
     setDraft({});
@@ -39,6 +43,8 @@ export default function SettingsPage({ cred, onSignOut, theme, onClearRecents, o
   // With the companion the history is the same on every device, and so is clearing it.
   const clears = config.companion === 'none' ? 'Forget recently watched channels in this browser.' : 'Forget recently watched channels on all your devices.';
   const [clearing, setClearing] = useState(false);   // Clear history asks first
+  const unused = useMemo(() => unusedCategories(favCats, guideCategories(channels, progsFor)), [favCats, channels, progsFor, fetched]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [tidying, setTidying] = useState(false);   // so does Clear unused
   const [refreshing, setRefreshing] = useState(false);
   const refresh = async () => { setRefreshing(true); refreshCompanion(cred); const updated = await onRefresh(); setRefreshing(false); if (updated) notify('Guide updated'); };
   return (
@@ -86,21 +92,38 @@ export default function SettingsPage({ cred, onSignOut, theme, onClearRecents, o
         <Setting name="Local rewind" note="Keeps the last minutes of live TV in this browser, to go back on any channel. At high bitrates it holds less.">
           <Choice value={localRewind} onPick={pick('localRewind')} options={LOCAL_REWIND.map((v) => [v, v ? v / 60 + ' min' : 'Off'])} />
         </Setting>
+        {config.agent && (
+          <Setting name="User agent" note="Who the app says it is to servers. Change it only if a provider refuses it.">
+            <Choice value={agent} onPick={pick('agent')} options={AGENTS} />
+            {agent === 'custom' && <input className="sinput" value={agentCustom} onChange={(e) => pick('agentCustom')(e.target.value)} aria-label="User agent" maxLength={300} autoCapitalize="none" spellCheck="false" translate="no" />}
+          </Setting>
+        )}
       </Section>
       <ParentalSettings channels={channels} />
       <Section title="Personalisation">
         <Setting name="Watch history" note={clears}>
           <Button variant="danger" onClick={() => setClearing(true)} icon={<Trash size={16} />}>Clear history</Button>
         </Setting>
+        <Setting name="Unused categories" note={unused.length ? 'Favourite categories that are not in the guide now: ' + unused.length : 'All your favourite categories are in the guide.'}>
+          <Button variant="danger" disabled={!unused.length} onClick={() => setTidying(true)} icon={<Trash size={16} />}>Clear unused</Button>
+        </Setting>
       </Section>
       <Section title="Help">
         <Setting name="Keyboard shortcuts" note="Or press ? anywhere"><Button variant="action" onClick={onKeys} icon={<KeyboardIcon size={16} />}>Show</Button></Setting>
+        <Setting name="What’s new" note="What changed in this version"><Button variant="action" onClick={onNews} icon={<StarFilled size={16} />}>Show</Button></Setting>
         <Setting name="About" note="Version and the disclaimer"><Button variant="action" onClick={onAbout} icon={<InfoIcon size={16} />}>About</Button></Setting>
       </Section>
       {clearing && (
         <Modal title="Clear history" onClose={() => setClearing(false)}>
           <p>{clears}</p>
           <div className="sactions"><CancelButton onClick={() => setClearing(false)} /><Button variant="danger" onClick={() => { setClearing(false); onClearRecents(); notify('History cleared'); }} icon={<Trash size={16} />}>Clear history</Button></div>
+        </Modal>
+      )}
+      {tidying && (
+        <Modal title="Clear unused categories" onClose={() => setTidying(false)}>
+          <p>These leave your favourites. The others stay as they are.</p>
+          <p translate="no">{unused.join(', ')}</p>
+          <div className="sactions"><CancelButton onClick={() => setTidying(false)} /><Button variant="danger" onClick={() => { setTidying(false); onFavCats(favCats.filter((k) => !unused.includes(k))); notify('Unused categories cleared'); }} icon={<Trash size={16} />}>Clear unused</Button></div>
         </Modal>
       )}
       {dirty && (

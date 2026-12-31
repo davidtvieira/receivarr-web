@@ -128,13 +128,14 @@ The project is JavaScript and JSX without TypeScript, a state library or a CSS f
 
 ### Signing in
 
-The page sends the login once per page load. The server signs in to Dispatcharr and answers with a token that lasts 12 hours, in memory. A restart ends the sessions, and the page signs in again by itself.
+The page sends the login once per page load, and stays covered until the answer is in (at most 10 seconds): what the viewer may use is known before anything shows. The server signs in to Dispatcharr and answers with a token that lasts 12 hours, in memory. A restart ends the sessions, and the page signs in again by itself.
 
 **The browser never keeps the password.** On sign-in it sends it once to `/seal`, keeps the pass, and uses the pass wherever the password would go. `app.mjs` opens it before any other code reads the address, so the rest of the server only sees real passwords. The key is in `DATA_DIR/key` and survives a restart. Dispatcharr repeats the password in its account answer, so `proxy.mjs` takes it out. Never send the browser an answer with the password in it.
 
 - The XC password is checked first. A wrong one never reaches Dispatcharr's own login, which has only 3 tries a minute for everybody. One that Dispatcharr refuses is asked about at most twice a minute.
 - After 20 wrong passwords from one address, or 10 for one name, in 5 minutes, unknown logins get 429 for a while. A login that was right before still works, because behind a proxy everyone has the same address.
 - `check: true` is sent only when the viewer signs in, or presses **Refresh** or **Try again**. Without it, a password that was refused before is **not** asked about again.
+- `signedOut: true` means that this server can't open the pass (its key is gone, or it is another server's). The page goes back to signing in.
 - `mismatch: true` means that the XC password is right but Dispatcharr's own login refuses it. The viewer gets in, without recordings and account details, and sees a warning.
 - `retry: true` means that Dispatcharr was limiting logins or didn't answer. The page may ask again later.
 
@@ -226,10 +227,10 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Explore** | A row per category for the next 3 hours | `features/explore/rows.js` |
 | **TV guide** | A timeline with search, group and favourites filters | `features/guide` |
 | **Search** | Channels, on now, coming up, earlier | `features/search` |
-| **Favourites** | Channels, and categories in order | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
+| **Favourites** | Channels, and categories in order. A category the guide no longer has turns grey; Settings clears those when the viewer asks | `hooks/useFavourites.js`, `features/home/CategoryPicker.jsx` |
 | **Player and mini player** | Keeps playing while browsing | `features/player`, `app/Shell.jsx` |
 | **Watch page** | The player with the channel list and schedule beside it | `features/watch`, `features/channels` |
-| **Catch-up and rewind** | From the start, from a time, or a few steps back | `features/player/hooks/useTimeshift.js` |
+| **Catch-up and rewind** | From the start, from a time, or a few steps back. The bar is as long as the programme; with no guide to go by, live is at its far right; LIVE is said only at the top, and the way back to it shows at the bottom only when behind; with nothing to go back in it only shows progress. A pause counts as behind live, also with local rewind off | `features/player/hooks/useTimeshift.js`, `playback/barSpan.js` |
 | **Multiview** | Up to 9 screens | `app/useMultiview.js`, `features/multiview` |
 | **Casting** | Chromecast and AirPlay, with Dispatcharr only | `features/player/hooks/useCast.js` |
 | **Picture-in-picture, lock screen controls, screen kept awake** | The browser's own abilities | `features/player/hooks` |
@@ -240,6 +241,8 @@ The page also works in a TV's browser. `features/remote/useRemoteNav.js` moves t
 | **Account** | Name, role, subscriptions, streams, Dispatcharr's IP | `features/account` |
 | **Settings** | The Android apps' groups, with one Discard / Save bar | `features/settings` |
 | **Synced settings** | With the companion only | `lib/profile.js`, `lib/profileDiff.js` |
+| **User agent** | Who the server says it is, to Dispatcharr or to the provider in Simple mode. Each viewer's choice travels as a cookie; `USER_AGENT` on the server overrides it and hides the setting | `lib/agent.js`, `server/outside.mjs` |
+| **What's new** | Once after an update, and from Settings. Write its lines and version again for each release | `lib/whatsNew.js` |
 | **Themes** | Dark, light or the device's, five accents | `lib/themes.js` |
 | **Install as an app** | Needs HTTPS | `public/manifest.webmanifest`, `public/sw.js` |
 | **Problem reports** | Copied by the viewer, with logins and addresses blanked | `src/debug` |
@@ -316,6 +319,8 @@ npm run test:e2e                                      # after a build
 | `.github/workflows/release.yml` | Code pushed to `main` | Publishes the next version and `:latest`. It was tested in the pull request. **People who update get it** |
 
 Changes to only `.md` files or `docs/` publish nothing.
+
+Every image carries its version in the label `org.opencontainers.image.version`, which dashboards and update checkers read.
 
 > The dev pre-release has a git **tag** called `dev`, the same name as the branch. Write `origin/dev` to start a branch, or Git may take the tag.
 

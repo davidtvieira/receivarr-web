@@ -27,6 +27,7 @@ export function dispatcharr(req, res) {
     if (url.searchParams.getAll('action').at(-1) === 'get_live_streams') return send((user === 'rui' ? [2] : [1, 2]).map((id) => ({ stream_id: id })));   // rui may not watch 1
     return send({ user_info: { auth: 1, username: user, password }, server_info: {} });
   }
+  if (url.pathname === '/api/agent') return send(req.headers['user-agent']);
   if (url.pathname === '/api/drawing') { res.writeHead(200, { 'content-type': 'image/svg+xml' }); return res.end('<svg/>'); }
   if (url.pathname === '/live/ana/secret/1.ts') return res.end('TS');
   if (url.pathname === '/api/core/version/') return send({ version: '0.35.2' });

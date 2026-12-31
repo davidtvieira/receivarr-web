@@ -1,6 +1,7 @@
 // Dispatcharr's own API as the signed-in viewer: works when their XC password is also their Dispatcharr
 // password. Dispatcharr decides what each person may see and do. Logins are kept in memory only.
 import { XTREAM } from './config.mjs';
+import { userAgent } from './outside.mjs';
 import { m3uLogin } from './m3u/index.mjs';
 import { isPlaylistLogin } from './m3u/playlist.mjs';
 import { createHash } from 'node:crypto';
@@ -23,7 +24,7 @@ export function comeBackAt(header) {
 }
 
 const post = (path, body) => fetch(DISPATCHARR.origin + path, {
-  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000),
+  method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': userAgent() }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000),
 });
 
 // Names whose last login got no real answer (Dispatcharr down or slow), as against being refused.
@@ -109,7 +110,7 @@ export async function api(user, path, opts = {}) {
     if (!token) return null;
     const go = () => fetch(DISPATCHARR.origin + path, {
       method: opts.method || 'GET', signal: AbortSignal.timeout(8000),
-      headers: { authorization: 'Bearer ' + token, ...(opts.body ? { 'content-type': 'application/json' } : {}) },
+      headers: { authorization: 'Bearer ' + token, 'user-agent': userAgent(), ...(opts.body ? { 'content-type': 'application/json' } : {}) },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
     let r = await go();
@@ -139,7 +140,7 @@ export async function checkLogin(u, p, ip = '') {
   if (!good.has(key) && held(ip, u)) return 'held';
   const away = age < DOWN_MS ? 'good' : 'unknown';
   try {
-    const r = await fetch(`${DISPATCHARR.origin}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${DISPATCHARR.origin}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { headers: { 'user-agent': userAgent() }, signal: AbortSignal.timeout(8000) });
     if (r.status >= 500 || r.status === 429) return away;
     const j = r.ok ? await r.json() : null;
     if (+j?.user_info?.auth !== 1) { good.delete(key); failed(ip, u); return 'bad'; }
@@ -159,7 +160,7 @@ export async function mayWatch(u, p, id) {
   let l = lists.get(key);
   if (l && !l.loading && (l.ids.has(id) || now - l.at < 30e3)) return l.ids.has(id);
   if (!l) lists.set(key, l = { at: 0, ids: new Set(), loading: null });
-  l.loading ||= fetch(`${DISPATCHARR.origin}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}&action=get_live_streams`, { signal: AbortSignal.timeout(15000) })
+  l.loading ||= fetch(`${DISPATCHARR.origin}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}&action=get_live_streams`, { headers: { 'user-agent': userAgent() }, signal: AbortSignal.timeout(15000) })
     .then((r) => (r.ok ? r.json() : null)).then((rows) => {
       if (Array.isArray(rows)) { l.ids = new Set(rows.map((r) => String(r.stream_id))); l.at = Date.now(); } else lists.delete(key);
     }).catch(() => { lists.delete(key); }).finally(() => { l.loading = null; });
