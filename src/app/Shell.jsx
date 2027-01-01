@@ -253,7 +253,7 @@ export default function Shell({ cred, fresh, onSignOut }) {
       )}
       {help && <ShortcutsModal part={help === 'about' ? 'about' : 'keys'} onClose={() => setHelp(false)} />}
       {progInfo && <ProgrammeModal channel={progInfo.channel} prog={progInfo.prog} canReplay={progInfo.canReplay} now={now}
-        watching={onScreen(progInfo.channel, progInfo.prog)}
+        watching={onScreen(progInfo.channel, progInfo.prog)} onLive={mv.on ? mv.tiles.includes(progInfo.channel.id) : playing?.id === progInfo.channel.id && !view.replay}
         rec={recFor(progInfo.channel, progInfo.prog)}
         onWatch={(replay) => { const { channel } = progInfo; setProgInfo(null); watch(channel, replay || null); }}
         onClose={() => setProgInfo(null)} />}

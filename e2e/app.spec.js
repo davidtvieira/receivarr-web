@@ -335,6 +335,37 @@ test('with no catch-up and local rewind off, the bar only shows how far the prog
   await expect(page.getByRole('slider', { name: 'Go back in time' })).toHaveCount(0);
 });
 
+test('the bar is as tall with something to go back in as without', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  const tall = async (title, role) => {
+    await page.getByText(title).first().click();
+    await page.getByRole('button', { name: /^(Watch|Watch now|Play)$/ }).first().click({ timeout: 3000 }).catch(() => {});
+    await expect(page.locator('.seek').getByRole(role)).toHaveCount(1);
+    return (await page.locator('.seek').boundingBox()).height;
+  };
+  const still = await tall('Cinema Night hour 4', 'progressbar');
+  await page.reload();
+  await opened(page);
+  expect(await tall('Cup Derby', 'slider')).toBe(still);
+});
+
+test('a programme that is not on now opens its channel, live', async ({ page }) => {
+  await signIn(page);
+  await opened(page);
+  await go(page, 'TV Guide');
+  await page.getByText('Cinema Night hour 5').first().click();
+  const open = page.getByRole('dialog').getByRole('button', { name: 'Watch channel' });
+  await open.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.about')).toContainText('Cinema Night hour 4');
+  // Already on: nothing to open.
+  await go(page, 'TV Guide');
+  await page.getByText('Cinema Night hour 5').first().click();
+  await expect(page.getByRole('dialog')).toContainText('Upcoming');
+  await expect(open).toHaveCount(0);
+});
+
 test('What’s new shows once after an update, and never on a first visit', async ({ page }) => {
   await signIn(page);
   await opened(page);
