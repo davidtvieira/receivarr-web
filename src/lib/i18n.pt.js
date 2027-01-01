@@ -188,7 +188,7 @@ export const PT = {
   'Record': 'Gravar', 'From now': 'A partir de agora', 'This programme': 'Este programa', 'From a specific time…': 'A partir de uma hora…', 'Every episode': 'Todos os episódios',
   'No channels': 'Sem canais',
   'From the start': 'Desde o início', 'Watch from the start': 'Assistir desde o início', 'Cancel recording': 'Cancelar gravação', 'Recording now': 'A gravar agora', 'Scheduled to record': 'Gravação agendada',
-  'Not available to replay': 'Não disponível para replay', 'Start at': 'Começar às', 'Watch live': 'Assistir em direto', 'Close': 'Fechar', 'Cancel': 'Cancelar',
+  'Not available to replay': 'Não disponível para replay', 'Start at': 'Começar às', 'Watch live': 'Assistir em direto', 'Watch channel': 'Ver canal', 'Close': 'Fechar', 'Cancel': 'Cancelar',
   'Record from a specific time': 'Gravar a partir de uma hora específica', 'Start recording at': 'Começar a gravar às', 'Start time': 'Hora de início',
 
   // Player

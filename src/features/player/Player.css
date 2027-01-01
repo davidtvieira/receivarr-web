@@ -23,7 +23,7 @@
 .controls__volume { width: 84px; accent-color: var(--accent); }
 
 .seek { display: flex; align-items: center; gap: 12px; padding: 0 4px 4px; }
-.seek input { flex: 1; height: 18px; accent-color: var(--accent); }
+.seek input { flex: 1; height: 18px; margin: 0; accent-color: var(--accent); }
 
 /* The green frame only shows while a channel is on the player. */
 .player.has-channel { border-color: rgba(var(--accent-rgb), 0.75); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.1), 0 10px 28px rgba(11, 11, 13, 0.4); }
@@ -116,7 +116,8 @@
 .seek__time:last-child { min-width: 72px; text-align: right; }
 .seek__still { flex: 1; align-self: center; height: 4px; border-radius: 999px; overflow: hidden; background: rgba(250, 250, 250,.3); }
 .seek__still i { display: block; height: 100%; background: var(--accent); }
-.seek__time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(250, 250, 250,.85); text-shadow: 0 1px 4px rgba(11, 11, 13,.6); }
+/* As tall as the slider, so the bar keeps its height when there is nothing to go back in. */
+.seek__time { flex: none; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; color: rgba(250, 250, 250,.85); text-shadow: 0 1px 4px rgba(11, 11, 13,.6); }
 
 /* Range inputs (seek and volume): a thin track, accent fill up to the thumb, a small dot as the thumb. */
 .range { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; --fill: 0%; --h: 4px; }

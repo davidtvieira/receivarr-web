@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button.jsx';
-import { CalendarIcon, ClockIcon, Play } from '../../components/ui/Icons.jsx';
+import { CalendarIcon, ClockIcon, Play, TvIcon } from '../../components/ui/Icons.jsx';
 import ChannelLogo from '../../components/ChannelLogo.jsx';
 import ProgImage from '../../components/ProgImage.jsx';
 import { useState } from 'react';
@@ -28,8 +28,9 @@ function WatchFrom({ prog, onWatch, onClose }) {
 }
 
 // Details of one programme from the guide.
+// watching: it is what is on screen. onLive: its channel is, live. onWatch(replay or null): null opens the channel live.
 // rec (when recordings are on): { rec: this programme's recording or null, onRecord(from?), onSeries, onCancel }.
-export default function ProgrammeModal({ channel, prog, now, canReplay, watching, rec, onWatch, onClose }) {
+export default function ProgrammeModal({ channel, prog, now, canReplay, watching, onLive, rec, onWatch, onClose }) {
   // Some EPGs start the description with a line of season/episode, maybe a date ("S1 E39", "S1 — sex 11-dez, 06:00"): the header shows that.
   const text = (prog.description || '').trim().replace(/^S\d+\s*(E\d+)?(\s*[—–-][^\n]*)?[ \t]*(\n|$)/i, '').trim();
   const live = prog.s <= now && now < prog.e, past = prog.e <= now;
@@ -41,7 +42,8 @@ export default function ProgrammeModal({ channel, prog, now, canReplay, watching
   const recStatus = canRec && rec.rec ? (rec.rec.status === 'recording' ? 'Recording now' : 'Scheduled to record') : '';
   const recBtn = canRec && <RecordButton prog={prog} now={now} rec={rec} />;
 
-  const actions = recBtn || (!watching && (live || (past && canReplay)));
+  const toChannel = !live && !onLive;   // not on now: its channel can still be opened
+  const actions = recBtn || toChannel || (!watching && (live || (past && canReplay)));
   return (
     <Modal bare title={prog.title || 'Programme'} onClose={onClose}>
       <article className={'pm' + (hasImg ? ' has-image' : '')}>
@@ -82,6 +84,7 @@ export default function ProgrammeModal({ channel, prog, now, canReplay, watching
               <span className="pm__buttons">
                 {recBtn}
                 {past && canReplay && !watching && <Button variant="action" onClick={() => setChoosing(true)} icon={<Play size={14} />}>Watch</Button>}
+                {toChannel && <Button onClick={() => onWatch(null)} icon={<TvIcon size={14} />}>Watch channel</Button>}
                 {live && !watching && <Button variant="action" onClick={() => onWatch(null)} icon={<Play size={14} />}>Watch</Button>}
               </span>
             </div>
